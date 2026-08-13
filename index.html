@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sổ tay Ôn thi — Thống kê &amp; Phân tích trong Tâm lý học</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700;8..60,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF2F2;
+  --paper-line:#D6E0E1;
+  --card:#FFFFFF;
+  --ink:#1B2A4A;
+  --ink-soft:#45516B;
+  --ink-faint:#7C879E;
+  --brass:#A9752F;
+  --brass-deep:#8A5E22;
+  --brass-light:#F3E6CC;
+  --teal:#1F6F6B;
+  --teal-light:#DCEEEC;
+  --alert:#A63D40;
+  --alert-light:#F5DEDD;
+  --display:'Source Serif 4', Georgia, serif;
+  --body:'Inter', system-ui, -apple-system, sans-serif;
+  --mono:'IBM Plex Mono', 'Courier New', monospace;
+  --radius:10px;
+  --maxw:840px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:var(--body);
+  color:var(--ink);
+  background:
+    repeating-linear-gradient(0deg, var(--paper-line) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, var(--paper-line) 0 1px, transparent 1px 32px),
+    var(--paper);
+  line-height:1.65;
+  font-size:16px;
+}
+::selection{ background:var(--brass-light); color:var(--ink); }
+
+/* ---------- Progress bar ---------- */
+#progress-bar{
+  position:fixed; top:0; left:0; height:3px; width:0%;
+  background:linear-gradient(90deg, var(--brass), var(--teal));
+  z-index:999; transition:width .08s linear;
+}
+
+/* ---------- Layout shell ---------- */
+.shell{ display:flex; max-width:1280px; margin:0 auto; align-items:flex-start; }
+.sidebar{
+  position:sticky; top:0; height:100vh; width:280px; flex:none;
+  background:var(--ink); color:#DCE3F0;
+  padding:28px 0 20px;
+  overflow-y:auto;
+  border-right:1px solid #0F1830;
+}
+.sidebar::-webkit-scrollbar{ width:6px; }
+.sidebar::-webkit-scrollbar-thumb{ background:#33456E; border-radius:4px; }
+
+.brand{ padding:0 24px 20px; border-bottom:1px solid rgba(255,255,255,.1); margin-bottom:14px; }
+.brand .tag{
+  display:inline-block; font-family:var(--mono); font-size:11px; letter-spacing:.08em;
+  color:var(--brass-light); background:rgba(169,117,47,.25); border:1px solid rgba(169,117,47,.5);
+  padding:2px 8px; border-radius:20px; margin-bottom:10px;
+}
+.brand h1{ font-family:var(--display); font-size:19px; line-height:1.3; margin:0 0 4px; color:#fff; font-weight:700;}
+.brand p{ margin:0; font-size:12.5px; color:#9AA8C7; }
+
+nav.toc{ padding:6px 12px; }
+nav.toc a{
+  display:flex; gap:10px; align-items:baseline;
+  color:#B7C1DA; text-decoration:none; font-size:13.5px;
+  padding:7px 12px; border-radius:7px; margin:1px 0;
+  transition:background .15s, color .15s;
+}
+nav.toc a .num{ font-family:var(--mono); font-size:11px; color:#6C7BA0; flex:none; width:20px; }
+nav.toc a:hover{ background:rgba(255,255,255,.06); color:#fff; }
+nav.toc a.active{ background:rgba(169,117,47,.22); color:#fff; font-weight:600; }
+nav.toc a.active .num{ color:var(--brass-light); }
+nav.toc .divider{ height:1px; background:rgba(255,255,255,.1); margin:12px 12px; }
+nav.toc .group-label{ font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; color:#5E6D93; text-transform:uppercase; padding:10px 12px 4px; }
+
+.sidebar-foot{ padding:16px 24px 0; margin-top:10px; }
+.progress-mini{ font-family:var(--mono); font-size:11px; color:#7C8AAE; }
+.progress-track{ height:5px; background:rgba(255,255,255,.12); border-radius:4px; margin-top:6px; overflow:hidden; }
+.progress-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--brass), var(--teal)); transition:width .3s; }
+
+.nav-toggle{
+  display:none; position:fixed; top:14px; left:14px; z-index:1000;
+  width:42px; height:42px; border-radius:10px; border:1px solid var(--ink);
+  background:var(--ink); color:#fff; font-size:18px; cursor:pointer; align-items:center; justify-content:center;
+}
+
+main{ flex:1; min-width:0; padding:0 24px 100px; }
+.content-wrap{ max-width:var(--maxw); margin:0 auto; }
+
+/* ---------- Cover ---------- */
+.cover{
+  padding:64px 0 40px; position:relative;
+}
+.cover .eyebrow{
+  font-family:var(--mono); font-size:12px; letter-spacing:.12em; color:var(--brass-deep);
+  text-transform:uppercase; margin-bottom:14px; display:flex; align-items:center; gap:10px;
+}
+.cover .eyebrow::before{ content:""; width:28px; height:1px; background:var(--brass-deep); display:inline-block; }
+.cover h1{
+  font-family:var(--display); font-weight:800; font-size:44px; line-height:1.12; margin:0 0 14px; color:var(--ink);
+  letter-spacing:-.01em;
+}
+.cover h1 em{ font-style:normal; color:var(--brass-deep); }
+.cover .lede{ font-size:17px; color:var(--ink-soft); max-width:600px; margin:0 0 26px; }
+.cover .meta-row{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:36px; }
+.chip{
+  font-family:var(--mono); font-size:12px; color:var(--ink-soft); background:var(--card);
+  border:1px solid var(--paper-line); padding:6px 12px; border-radius:20px;
+}
+.chip b{ color:var(--ink); }
+
+/* ---------- Signature widget: normal curve ---------- */
+.widget{
+  background:var(--card); border:1px solid var(--paper-line); border-radius:14px;
+  padding:26px 26px 20px; box-shadow:0 1px 3px rgba(27,42,74,.06), 0 12px 30px -18px rgba(27,42,74,.25);
+}
+.widget-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; flex-wrap:wrap; gap:8px;}
+.widget-head h3{ font-family:var(--display); font-size:17px; margin:0; color:var(--ink); }
+.widget-head span{ font-family:var(--mono); font-size:11.5px; color:var(--ink-faint); }
+#normal-curve-svg{ width:100%; height:auto; display:block; }
+.widget-controls{ display:flex; align-items:center; gap:14px; margin-top:10px; flex-wrap:wrap; }
+.widget-controls input[type=range]{ flex:1; min-width:160px; accent-color:var(--brass); }
+.widget-readout{ display:flex; gap:18px; font-family:var(--mono); font-size:13px; flex-wrap:wrap; }
+.widget-readout .rv b{ display:block; font-size:17px; color:var(--ink); }
+.widget-readout .rv{ color:var(--ink-faint); }
+.widget-note{ font-size:12.5px; color:var(--ink-faint); margin-top:10px; }
+
+/* ---------- Chapter sections ---------- */
+section.chapter{ margin-top:6px; scroll-margin-top:20px; }
+.ch-head{
+  display:flex; align-items:center; gap:16px; margin:70px 0 22px; padding-bottom:14px;
+  border-bottom:2px solid var(--ink);
+}
+.ch-head .ch-badge{
+  font-family:var(--mono); font-weight:600; font-size:13px; color:#fff; background:var(--ink);
+  width:46px; height:46px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex:none;
+  letter-spacing:-0.02em;
+}
+.ch-head h2{ font-family:var(--display); font-size:27px; margin:0; color:var(--ink); font-weight:700; line-height:1.25;}
+
+h3.sub{ font-family:var(--display); font-size:19px; color:var(--brass-deep); margin:32px 0 12px; font-weight:700;}
+h4.subsub{ font-family:var(--display); font-style:italic; font-size:16.5px; color:var(--ink); margin:22px 0 8px; font-weight:600;}
+
+p{ color:var(--ink-soft); margin:0 0 14px; }
+p b, li b{ color:var(--ink); font-weight:600; }
+ul.plain, ol.plain{ margin:0 0 14px; padding-left:22px; color:var(--ink-soft); }
+ul.plain li, ol.plain li{ margin-bottom:7px; }
+
+/* ---------- Formula box ---------- */
+.formula{
+  background:linear-gradient(180deg,#fff,#FAF7F0);
+  border:1.5px solid var(--brass); border-radius:10px;
+  padding:18px 22px; margin:18px 0; position:relative;
+}
+.formula::before{
+  content:"CÔNG THỨC"; position:absolute; top:-10px; left:16px; background:var(--brass); color:#fff;
+  font-family:var(--mono); font-size:10px; letter-spacing:.08em; padding:2px 9px; border-radius:20px;
+}
+.formula .f-line{ font-family:var(--mono); font-size:16.5px; color:var(--ink); text-align:center; margin:6px 0; font-weight:600; }
+.formula .f-note{ font-family:var(--body); font-size:13.5px; color:var(--ink-soft); text-align:center; margin-top:8px; }
+
+/* ---------- Example box ---------- */
+.example{
+  background:var(--card); border:1px solid var(--paper-line); border-left:4px solid var(--teal);
+  border-radius:0 10px 10px 0; padding:16px 20px; margin:18px 0;
+}
+.example .ex-title{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.06em; color:var(--teal); text-transform:uppercase;
+  margin-bottom:10px; font-weight:600; display:flex; align-items:center; gap:6px;
+}
+.example p{ font-size:14.5px; margin-bottom:9px; }
+.example p:last-child{ margin-bottom:0; }
+.example .res{ color:var(--ink); font-weight:600; }
+
+/* ---------- Mnemonic ---------- */
+.mnemonic{
+  background:var(--brass-light); border-radius:10px; padding:14px 18px; margin:18px 0;
+  display:flex; gap:12px; align-items:flex-start;
+}
+.mnemonic .ic{ font-size:18px; flex:none; }
+.mnemonic p{ margin:0; font-size:14px; color:var(--brass-deep); font-style:italic; }
+.mnemonic b{ color:var(--brass-deep); }
+
+/* ---------- Compare table ---------- */
+.table-wrap{ overflow-x:auto; margin:18px 0; border-radius:10px; border:1px solid var(--paper-line); }
+table.cmp{ width:100%; border-collapse:collapse; background:var(--card); font-size:14px; min-width:520px; }
+table.cmp thead th{
+  background:var(--ink); color:#fff; text-align:left; padding:11px 14px; font-family:var(--body); font-weight:600; font-size:13px;
+}
+table.cmp td{ padding:11px 14px; border-top:1px solid var(--paper-line); color:var(--ink-soft); vertical-align:top; }
+table.cmp tr:nth-child(even) td{ background:#F7F9F8; }
+table.cmp td:first-child{ color:var(--ink); font-weight:600; white-space:nowrap; }
+
+/* ---------- Self-check Q&A ---------- */
+.selfcheck{
+  margin:34px 0 10px; padding:22px; background:#fff; border:1px solid var(--paper-line); border-radius:12px;
+}
+.selfcheck > .sc-head{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:12.5px;
+  text-transform:uppercase; letter-spacing:.06em; color:var(--ink); margin-bottom:14px; font-weight:600;}
+.qa{ border-top:1px dashed var(--paper-line); padding:14px 0; }
+.qa:first-of-type{ border-top:none; padding-top:0; }
+.qa .q{ display:flex; gap:10px; margin-bottom:8px; }
+.qa .q .qn{ font-family:var(--mono); font-weight:600; color:var(--brass-deep); flex:none; }
+.qa .q p{ margin:0; color:var(--ink); font-weight:500; font-size:14.5px; }
+.reveal-btn{
+  font-family:var(--mono); font-size:11.5px; background:var(--teal-light); color:var(--teal);
+  border:none; padding:5px 12px; border-radius:20px; cursor:pointer; margin-left:30px; font-weight:600;
+  transition:background .15s;
+}
+.reveal-btn:hover{ background:#c9e6e3; }
+.answer{
+  margin:10px 0 0 30px; padding:12px 14px; background:var(--teal-light); border-radius:8px;
+  font-size:14px; color:#0f4a47; display:none;
+}
+.answer.show{ display:block; }
+.answer b{ color:#08302e; }
+
+/* ---------- details/summary chapter collapse ---------- */
+details.chapter-body summary{ cursor:pointer; }
+details.chapter-body summary::-webkit-details-marker{ display:none; }
+
+/* ---------- Cheat sheet ---------- */
+.cheat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px; }
+@media (max-width:680px){ .cheat-grid{ grid-template-columns:1fr; } }
+.cheat-card{ background:var(--card); border:1px solid var(--paper-line); border-radius:10px; padding:16px 18px; }
+.cheat-card h4{ font-family:var(--display); font-size:15px; color:var(--brass-deep); margin:0 0 10px; font-weight:700; }
+.cheat-card ul{ margin:0; padding-left:18px; font-size:13.5px; color:var(--ink-soft); }
+.cheat-card li{ margin-bottom:6px; }
+.cheat-card .mono{ font-family:var(--mono); color:var(--ink); }
+
+/* ---------- Overview reference table (ch 15.8) ---------- */
+.tag-pill{
+  display:inline-block; font-family:var(--mono); font-size:11px; background:var(--ink); color:#fff;
+  padding:2px 9px; border-radius:20px; margin-right:6px;
+}
+
+/* ---------- Notes / gaps ---------- */
+.notebox{
+  background:var(--alert-light); border-left:4px solid var(--alert); border-radius:0 10px 10px 0;
+  padding:16px 20px; margin:14px 0;
+}
+.notebox p{ color:#6e2b2d; margin:0 0 8px; font-size:14px; }
+.notebox p:last-child{ margin-bottom:0; }
+
+footer.doc-foot{
+  margin-top:80px; padding-top:24px; border-top:1px solid var(--paper-line);
+  font-family:var(--mono); font-size:12px; color:var(--ink-faint); text-align:center;
+}
+
+/* ---------- Scroll-to-top ---------- */
+#top-btn{
+  position:fixed; bottom:24px; right:24px; width:44px; height:44px; border-radius:50%;
+  background:var(--ink); color:#fff; border:none; cursor:pointer; font-size:16px;
+  display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none;
+  transition:opacity .2s, transform .2s; box-shadow:0 6px 18px rgba(27,42,74,.3); z-index:500;
+}
+#top-btn.show{ opacity:1; pointer-events:auto; }
+#top-btn:hover{ transform:translateY(-2px); }
+
+/* ---------- Responsive ---------- */
+@media (max-width:960px){
+  .sidebar{ position:fixed; left:0; top:0; z-index:900; transform:translateX(-100%); transition:transform .25s; width:280px; }
+  .sidebar.open{ transform:translateX(0); }
+  .nav-toggle{ display:flex; }
+  main{ padding:0 18px 100px; }
+  .cover{ padding-top:90px; }
+  .cover h1{ font-size:32px; }
+}
+@media (max-width:520px){
+  .ch-head h2{ font-size:22px; }
+  .formula .f-line{ font-size:14px; }
+}
+
+@media print{
+  .sidebar, .nav-toggle, #top-btn, #progress-bar, .reveal-btn{ display:none !important; }
+  main{ padding:0; }
+  body{ background:#fff; }
+}
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+<button class="nav-toggle" id="navToggle" aria-label="Mở mục lục">☰</button>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <span class="tag">PSY109DL02 · Sổ tay ôn thi</span>
+    <h1>Thống kê &amp; Phân tích trong Tâm lý học</h1>
+    <p>15 chương · công thức · ví dụ tính tay · tự kiểm tra</p>
+  </div>
+  <nav class="toc" id="tocNav">
+    <a href="#top" class="num">◆</a>
+    <div class="group-label">Nền tảng mô tả</div>
+    <a href="#ch1"><span class="num">01</span>Biến số &amp; thang đo</a>
+    <a href="#ch2"><span class="num">02</span>Tập trung &amp; biến thiên</a>
+    <a href="#ch3"><span class="num">03</span>Z-score &amp; phân phối chuẩn</a>
+    <div class="group-label">Suy diễn thống kê</div>
+    <a href="#ch45"><span class="num">04</span>Logic kiểm định giả thuyết</a>
+    <a href="#ch6"><span class="num">06</span>Ý nghĩa thống kê &amp; effect size</a>
+    <div class="group-label">Các phép kiểm định</div>
+    <a href="#ch78"><span class="num">07</span>T-test</a>
+    <a href="#ch910"><span class="num">09</span>ANOVA (1 &amp; 2 yếu tố)</a>
+    <a href="#ch11"><span class="num">11</span>Tương quan</a>
+    <a href="#ch12"><span class="num">12</span>Hồi quy / Dự đoán</a>
+    <a href="#ch13"><span class="num">13</span>Chi-square</a>
+    <div class="group-label">Nâng cao</div>
+    <a href="#ch14"><span class="num">14</span>Khi tổng thể không chuẩn</a>
+    <a href="#ch15"><span class="num">15</span>GLM &amp; kỹ thuật nâng cao</a>
+    <div class="divider"></div>
+    <a href="#cheatsheet"><span class="num">✓</span>Bảng tổng hợp nhanh</a>
+    <a href="#notes"><span class="num">i</span>Ghi chú phạm vi</a>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="progress-mini">TIẾN ĐỘ ĐỌC <span id="progressPct">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFillMini"></div></div>
+  </div>
+</aside>
+
+<main>
+<div class="content-wrap">
+
+  <section class="cover" id="top">
+    <div class="eyebrow">Chương trình Đào tạo Từ xa — Đại học Hoa Sen</div>
+    <h1>Sổ tay ôn thi<br><em>Thống kê &amp; Phân tích</em> trong Tâm lý học</h1>
+    <p class="lede">Bản trực quan hoá đầy đủ 15 chương — từ thang đo, phân phối chuẩn đến ANOVA hai yếu tố, GLM và các kỹ thuật thống kê nâng cao. Kèm công thức, ví dụ tính tay từng bước, và câu hỏi tự kiểm tra có đáp án ẩn/hiện.</p>
+    <div class="meta-row">
+      <span class="chip">Phạm vi: <b>Chương 1 → 15</b></span>
+      <span class="chip">Nguồn: <b>Aron, Aron &amp; Coups (2014)</b></span>
+      <span class="chip">Định hướng: <b>Tự luận / tính toán</b></span>
+    </div>
+
+    <div class="widget">
+      <div class="widget-head">
+        <h3>📐 Đường cong chuẩn &amp; điểm Z — thử kéo thanh trượt</h3>
+        <span>Chương 3</span>
+      </div>
+      <svg id="normal-curve-svg" viewBox="0 0 640 220" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#A9752F" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#A9752F" stop-opacity="0.12"/>
+          </linearGradient>
+        </defs>
+        <!-- gridlines for sd -->
+        <g id="sdLines" stroke="#D6E0E1" stroke-width="1"></g>
+        <path id="curvePath" fill="none" stroke="#1B2A4A" stroke-width="2.5"/>
+        <path id="areaPath" fill="url(#areaFill)" stroke="none"/>
+        <line id="zLine" x1="320" y1="10" x2="320" y2="190" stroke="#A63D40" stroke-width="2" stroke-dasharray="4 3"/>
+        <g id="axisLabels" font-family="IBM Plex Mono" font-size="11" fill="#7C879E"></g>
+      </svg>
+      <div class="widget-controls">
+        <span style="font-family:var(--mono); font-size:12px; color:var(--ink-faint);">Z = −3</span>
+        <input type="range" id="zSlider" min="-300" max="300" value="0" step="5">
+        <span style="font-family:var(--mono); font-size:12px; color:var(--ink-faint);">Z = +3</span>
+      </div>
+      <div class="widget-readout">
+        <div class="rv">Z-score<b id="zVal">0.00</b></div>
+        <div class="rv">Diện tích bên trái (percentile)<b id="pctVal">50.0%</b></div>
+        <div class="rv">Điểm thô ví dụ (M=70, SD=10)<b id="xVal">70.0</b></div>
+      </div>
+      <p class="widget-note">Kéo thanh trượt để xem trực quan quy tắc 68–95–99.7: diện tích tô màu dưới đường cong bên trái mốc Z chính là phần trăm điểm số thấp hơn Z đó trong phân phối chuẩn.</p>
+    </div>
+  </section>
+  <section class="chapter" id="ch1">
+    <div class="ch-head"><div class="ch-badge">01</div><h2>Biến số, thang đo và trình bày dữ liệu</h2></div>
+
+    <h3 class="sub">1.1. Thống kê mô tả và thống kê suy diễn</h3>
+    <p><b>Thống kê mô tả (Descriptive statistics):</b> các phương pháp tóm tắt, tổ chức một tập hợp điểm số (VD: tính trung bình, vẽ biểu đồ).</p>
+    <p><b>Thống kê suy diễn (Inferential statistics):</b> các phương pháp dùng dữ liệu từ MẪU (sample) để đưa ra kết luận, suy rộng ra về TỔNG THỂ (population).</p>
+    <p>Ví dụ đời thường: Bạn khảo sát mức độ hài lòng của 50 học viên trong một khóa đào tạo bảo hiểm (mẫu). Tính điểm trung bình hài lòng của 50 người này là thống kê mô tả. Nhưng nếu bạn dùng con số đó để kết luận "toàn bộ 2.000 học viên trên cả nước cũng hài lòng ở mức tương tự" — đó là thống kê suy diễn.</p>
+    <div class="mnemonic"><span class="ic">💡</span><p><b>Mẹo ghi nhớ:</b> Mô TẢ = TẢ lại những gì ĐÃ CÓ trong tay (mẫu). SUY DIỄN = SUY ra điều CHƯA THẤY (tổng thể).</p></div>
+
+    <h3 class="sub">1.2. Biến số, giá trị, điểm số (Variable – Value – Score)</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Thuật ngữ</th><th>Định nghĩa</th><th>Ví dụ</th></tr></thead>
+      <tbody>
+        <tr><td>Biến số (Variable)</td><td>Đặc điểm có thể có nhiều giá trị khác nhau</td><td>Mức độ căng thẳng; tuổi; giới tính</td></tr>
+        <tr><td>Giá trị (Value)</td><td>Một con số hoặc một danh mục cụ thể mà biến số có thể nhận</td><td>0,1,2,3...; "nam", "nữ"</td></tr>
+        <tr><td>Điểm số (Score)</td><td>Giá trị cụ thể của MỘT người trên một biến số</td><td>Nhân viên A có điểm căng thẳng = 6</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="sub">1.3. Các thang đo (Levels of Measurement)</h3>
+    <p>Đây là nội dung <b>rất hay bị nhầm lẫn</b> — cần nắm chắc vì nó quyết định việc chọn đúng phép kiểm định thống kê sau này.</p>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Thang đo</th><th>Bản chất</th><th>Đặc điểm</th><th>Ví dụ (L&amp;D – Bảo hiểm)</th></tr></thead>
+      <tbody>
+        <tr><td>Định danh (Nominal)</td><td>Chỉ là TÊN/NHÃN, không có thứ tự hơn-kém</td><td>Không thể +, −, xếp hạng. Chỉ đếm tần suất</td><td>Giới tính; Kênh phân phối (Agency/Bancass); Hạng đại lý A/B/C (nếu chỉ là mã)</td></tr>
+        <tr><td>Thứ bậc (Ordinal)</td><td>Có THỨ TỰ nhưng khoảng cách giữa các bậc KHÔNG đều nhau</td><td>Chỉ biết "hơn/kém", không biết "hơn bao nhiêu"</td><td>Hạng thi đua Top 1, Top 2, Top 3 của TVV; thứ hạng doanh số chi nhánh</td></tr>
+        <tr><td>Khoảng (Interval)</td><td>Khoảng cách giữa các giá trị BẰNG NHAU, nhưng KHÔNG có điểm 0 tuyệt đối</td><td>Có thể +, − nhưng không thể nhân/chia tỉ lệ ("gấp đôi")</td><td>Thang đo hài lòng 1–5 (Likert); nhiệt độ °C; điểm IQ</td></tr>
+        <tr><td>Tỷ lệ (Ratio)</td><td>Giống Interval nhưng có điểm 0 TUYỆT ĐỐI</td><td>Có thể nói "gấp đôi", "gấp ba"</td><td>Số hợp đồng ký được trong tháng; doanh thu phí bảo hiểm; số năm công tác</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mnemonic"><span class="ic">💡</span><p><b>Mẹo ghi nhớ:</b> "Danh — Thứ — Khoảng — Tỷ" (Định DANH → THỨ bậc → KHOẢNG → TỶ lệ), càng về sau càng chứa nhiều thông tin và cho phép nhiều phép toán hơn.</p></div>
+    <div class="example">
+      <div class="ex-title">📎 Bẫy thường gặp: thang Likert</div>
+      <p>Thang đo hài lòng 1 = Rất không hài lòng ... 5 = Rất hài lòng LÀ THANG KHOẢNG (Interval), không phải Ordinal, vì đa số nhà tâm lý học coi khoảng cách giữa các mức là xấp xỉ bằng nhau. Đây là lý do vì sao t-test/ANOVA (vốn cần dữ liệu Interval/Ratio) vẫn được dùng phổ biến cho dữ liệu khảo sát Likert.</p>
+    </div>
+
+    <h3 class="sub">1.4. Biến rời rạc và biến liên tục</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Loại biến</th><th>Đặc điểm</th><th>Ví dụ</th></tr></thead>
+      <tbody>
+        <tr><td>Rời rạc (Discrete)</td><td>Chỉ nhận giá trị cụ thể, KHÔNG có giá trị ở giữa</td><td>Số hợp đồng ký trong tháng (không thể là 3,5 hợp đồng)</td></tr>
+        <tr><td>Liên tục (Continuous)</td><td>Về lý thuyết có VÔ SỐ giá trị giữa 2 điểm bất kỳ</td><td>Thời gian tư vấn (phút); chiều cao; cân nặng</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="sub">1.5. Bảng tần suất và biểu đồ</h3>
+    <p><b>Bảng tần suất (Frequency table):</b> liệt kê mỗi giá trị có thể có và số lần (tần suất) giá trị đó xuất hiện, thường kèm theo tỷ lệ %.</p>
+    <p><b>Bảng tần suất nhóm (Grouped frequency table):</b> khi có quá nhiều giá trị khác nhau, ta gom thành các "khoảng" (interval), ví dụ 20–29, 30–39...</p>
+    <p><b>Histogram:</b> biểu đồ cột thể hiện tần suất, dùng cho biến định lượng, các cột SÁT NHAU. Nếu biến định danh thì gọi là bar graph, các cột CÓ KHOẢNG CÁCH.</p>
+    <div class="example">
+      <div class="ex-title">✎ Ví dụ tính tay — Bảng tần suất</div>
+      <p>20 nhân viên tự đánh giá mức độ hài lòng công việc (thang 1–5): 3,2,3,4,1,3,3,4,5,2,3,5,2,3,3,4,1,3,2,4</p>
+      <p><b>Bước 1:</b> Liệt kê các giá trị có thể có từ thấp đến cao: 1,2,3,4,5</p>
+      <p><b>Bước 2:</b> Đếm số lần xuất hiện của từng giá trị (gạch từng điểm số một để tránh sót/đếm trùng).</p>
+      <p><b>Bước 3:</b> Kết quả — Giá trị 1: tần suất 2 (10%); Giá trị 2: tần suất 4 (20%); Giá trị 3: tần suất 8 (40%); Giá trị 4: tần suất 4 (20%); Giá trị 5: tần suất 2 (10%). Tổng N = 20.</p>
+      <p class="res">Bước 4: % = (tần suất ÷ N) × 100. Ví dụ giá trị 3: (8÷20)×100 = 40%.</p>
+    </div>
+
+    <h3 class="sub">1.6. Hình dạng phân phối (Shape of Distribution)</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Đặc điểm</th><th>Mô tả</th><th>Ý nghĩa / Ví dụ</th></tr></thead>
+      <tbody>
+        <tr><td>Đơn đỉnh (Unimodal)</td><td>Có một đỉnh cao nhất</td><td>Đa số phân phối tự nhiên</td></tr>
+        <tr><td>Đa đỉnh (Multimodal)</td><td>Có từ 2 đỉnh trở lên</td><td>Do gộp 2 nhóm khác nhau (VD: điểm thi của 2 lớp trình độ khác nhau)</td></tr>
+        <tr><td>Đối xứng (Symmetrical)</td><td>Hai bên đỉnh giống hệt nhau qua gương</td><td>Phân phối chuẩn là dạng đối xứng đặc biệt</td></tr>
+        <tr><td>Lệch phải (Skewed right)</td><td>Đuôi dài về phía bên phải (giá trị lớn)</td><td>Thu nhập cá nhân — đa số thấp, số ít rất cao</td></tr>
+        <tr><td>Lệch trái (Skewed left)</td><td>Đuôi dài về phía bên trái (giá trị nhỏ)</td><td>Điểm bài thi dễ — đa số đạt điểm cao, số ít điểm thấp</td></tr>
+        <tr><td>Hiệu ứng sàn (Floor effect)</td><td>Nhiều điểm số dồn ở mức THẤP NHẤT → gây lệch phải</td><td>Bài test quá khó, đa số đạt 0 điểm</td></tr>
+        <tr><td>Hiệu ứng trần (Ceiling effect)</td><td>Nhiều điểm số dồn ở mức CAO NHẤT → gây lệch trái</td><td>Bài test quá dễ, đa số đạt điểm tuyệt đối</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mnemonic"><span class="ic">💡</span><p><b>Mẹo ghi nhớ:</b> Tên gọi "lệch trái/lệch phải" gọi theo hướng của CÁI ĐUÔI DÀI, không phải hướng đỉnh cao. Đỉnh cao nằm ở phía NGƯỢC LẠI với đuôi.</p></div>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 1</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>Phân biệt biến định danh (nominal) và biến thứ bậc (ordinal). Cho 1 ví dụ mỗi loại từ ngành bảo hiểm.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Định danh = chỉ là tên/nhãn không thứ tự (VD: kênh phân phối Agency/Bancass). Thứ bậc = có thứ tự nhưng khoảng cách không đều (VD: hạng thi đua Top 1/2/3).</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>Thang đo Likert 1–5 về mức độ hài lòng thuộc loại thang đo nào? Vì sao?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Thang Khoảng (Interval) — vì các nhà tâm lý học coi khoảng cách giữa các mức Likert là xấp xỉ bằng nhau, dù không có điểm 0 tuyệt đối.</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>Số hợp đồng bảo hiểm một đại lý ký trong tháng là biến rời rạc hay liên tục?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Biến rời rạc — không thể có 3,5 hợp đồng.</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>Một phân phối có đuôi dài về phía bên trái (giá trị nhỏ) được gọi là lệch phải hay lệch trái?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Lệch trái (skewed left) — tên gọi theo hướng đuôi dài, không phải hướng đỉnh.</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>Phân biệt "hiệu ứng sàn" và "hiệu ứng trần". Mỗi hiệu ứng tạo ra dạng lệch nào?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Hiệu ứng sàn: điểm dồn ở mức thấp nhất → lệch phải. Hiệu ứng trần: điểm dồn ở mức cao nhất → lệch trái.</div></div>
+      <div class="qa"><div class="q"><span class="qn">6.</span><p>Khác biệt cốt lõi giữa thang đo Khoảng (Interval) và thang đo Tỷ lệ (Ratio) là gì?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Ratio có điểm 0 tuyệt đối (0 = hoàn toàn không có), Interval thì không, nên Ratio cho phép nói "gấp đôi/gấp ba" còn Interval thì không.</div></div>
+      <div class="qa"><div class="q"><span class="qn">7.</span><p>Vì sao histogram của biến định danh (bar graph) phải có khoảng cách giữa các cột trong khi histogram của biến định lượng thì không?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Vì biến định danh không có thứ tự liên tục giữa các danh mục, khoảng cách giữa các cột thể hiện rằng đó là các phạm trù RIÊNG BIỆT, không liền mạch.</div></div>
+    </div>
+  </section>
+  <section class="chapter" id="ch2">
+    <div class="ch-head"><div class="ch-badge">02</div><h2>Xu hướng tập trung và độ biến thiên</h2></div>
+
+    <h3 class="sub">2.1. Ý nghĩa</h3>
+    <p>Khi có hàng chục, hàng trăm điểm số, ta cần 2 loại chỉ số để tóm tắt: (1) một con số đại diện cho "trung tâm" của cả nhóm (xu hướng tập trung), và (2) một con số cho biết các điểm số "tản ra" xa trung tâm bao nhiêu (độ biến thiên). Hai nhóm doanh số có thể có TRUNG BÌNH giống nhau nhưng mức độ ỔN ĐỊNH rất khác nhau.</p>
+
+    <h3 class="sub">2.2. Ba chỉ số đo xu hướng tập trung</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Chỉ số</th><th>Định nghĩa</th><th>Khi nào dùng</th></tr></thead>
+      <tbody>
+        <tr><td>Trung bình (Mean, M)</td><td>Tổng các điểm số chia cho số điểm số</td><td>Biến khoảng/tỷ lệ; phổ biến nhất trong tâm lý học</td></tr>
+        <tr><td>Trung vị (Median)</td><td>Điểm số ở GIỮA khi đã sắp xếp từ thấp đến cao</td><td>Biến thứ bậc; khi phân phối có outlier</td></tr>
+        <tr><td>Yếu vị (Mode)</td><td>Giá trị xuất hiện NHIỀU LẦN NHẤT</td><td>Biến định danh; ít dùng trong nghiên cứu tâm lý học</td></tr>
+      </tbody>
+    </table></div>
+    <div class="formula">
+      <div class="f-line">M = ΣX / N</div>
+      <div class="f-note">M = trung bình · ΣX = tổng tất cả điểm số · N = số điểm số (cỡ mẫu)</div>
+    </div>
+    <div class="example">
+      <div class="ex-title">✎ Ví dụ tính tay — Mean, Median, Mode</div>
+      <p>Số hợp đồng ký được trong tháng của 5 tư vấn viên: 5, 3, 2, 13, 2</p>
+      <p><b>Mean:</b> M = (5+3+2+13+2)/5 = 25/5 = 5</p>
+      <p><b>Median:</b> sắp xếp lại 2, 2, 3, 5, 13 → giá trị giữa (vị trí thứ 3) = 3</p>
+      <p><b>Mode:</b> giá trị xuất hiện nhiều nhất = 2 (xuất hiện 2 lần)</p>
+      <p class="res">Nhận xét: Mean (5) > Median (3) vì giá trị 13 là một outlier kéo Mean lên cao → khi có outlier, Median đại diện tốt hơn.</p>
+    </div>
+    <div class="mnemonic"><span class="ic">💡</span><p>Khi phân phối bị LỆCH hoặc có OUTLIER → Mean bị "kéo lệch" theo hướng đuôi dài, còn Median thì không → dùng Median sẽ đại diện tốt hơn.</p></div>
+
+    <h3 class="sub">2.3. Phương sai và Độ lệch chuẩn</h3>
+    <p>Ý nghĩa: Phương sai (Variance) và Độ lệch chuẩn (SD) cho biết TRUNG BÌNH các điểm số cách xa trung bình chung bao nhiêu. SD càng lớn → dữ liệu càng phân tán. SD càng nhỏ → dữ liệu càng đồng đều, ổn định.</p>
+    <h4 class="subsub">Công thức định nghĩa — logic 4 bước</h4>
+    <ul class="plain">
+      <li>Bước 1: Tính độ lệch của mỗi điểm số so với Mean: (X − M)</li>
+      <li>Bước 2: Bình phương từng độ lệch để loại dấu âm: (X − M)²</li>
+      <li>Bước 3: Cộng tất cả lại → Tổng bình phương độ lệch (SS): SS = Σ(X − M)²</li>
+      <li>Bước 4: Chia cho N (hoặc N−1 nếu ước lượng tổng thể) để ra Phương sai.</li>
+    </ul>
+    <div class="formula">
+      <div class="f-line">SD² = Σ(X − M)² / N &nbsp;&nbsp;(phương sai mô tả mẫu)</div>
+      <div class="f-line">SD = √[Σ(X − M)² / N]</div>
+      <div class="f-line">S² = SS / (N − 1) &nbsp;&nbsp;(phương sai ƯỚC LƯỢNG tổng thể — dùng trong t-test, ANOVA)</div>
+    </div>
+    <p>Khi mục tiêu là MÔ TẢ chính mẫu đang có → chia cho N. Khi mục tiêu là ƯỚC LƯỢNG phương sai của TỔNG THỂ từ mẫu (suy diễn) → chia cho (N−1), gọi là bậc tự do (df).</p>
+    <div class="example">
+      <div class="ex-title">✎ Ví dụ tính tay — Phương sai &amp; Độ lệch chuẩn</div>
+      <p>Số năm kinh nghiệm của 5 tư vấn viên: 2, 4, 4, 6, 9 → N = 5</p>
+      <p><b>Bước 1:</b> M = (2+4+4+6+9)/5 = 25/5 = 5</p>
+      <p><b>Bước 2:</b> Độ lệch (X−M): −3, −1, −1, 1, 4</p>
+      <p><b>Bước 3:</b> Bình phương: 9, 1, 1, 1, 16 → SS = 28</p>
+      <p><b>Bước 4:</b> SD² = 28/5 = 5.6 → SD = √5.6 ≈ 2.37</p>
+      <p class="res">S² = 28/(5−1) = 7 → S ≈ 2.65. Diễn giải: mỗi tư vấn viên lệch trung bình khoảng 2.4–2.6 năm so với mức trung bình chung (5 năm).</p>
+    </div>
+    <div class="mnemonic"><span class="ic">💡</span><p>Trình tự tính SD: <b>"Lệch — Bình phương — Cộng — Chia — Căn"</b> (Trừ Mean → Bình phương → Cộng lại (SS) → Chia N hoặc N−1 → lấy Căn bậc hai).</p></div>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 2</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>Khi dữ liệu có outlier, nên ưu tiên báo cáo Mean hay Median? Vì sao?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Median — vì Mean bị outlier "kéo lệch", không còn đại diện tốt cho mức điển hình.</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>Viết công thức tính SS (Sum of Squares) và giải thích từng ký hiệu.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">SS = Σ(X−M)² — tổng bình phương độ lệch của từng điểm số so với trung bình.</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>Khi nào chia cho N và khi nào chia cho (N−1) khi tính phương sai?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Chia N khi mô tả chính mẫu đang có; chia (N−1) khi ước lượng phương sai tổng thể từ mẫu (suy diễn thống kê).</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>Cho dữ liệu: 4, 6, 8, 10, 12. Tính Mean, SS, và S² (ước lượng tổng thể).</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">M=8; độ lệch: −4,−2,0,2,4; SS=16+4+0+4+16=40; S²=40/4=10.</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>SD lớn nói lên điều gì về một tập dữ liệu doanh số của các chi nhánh?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">SD lớn → doanh số giữa các chi nhánh không đồng đều, biến động lớn (một số rất cao, một số rất thấp).</div></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch3">
+    <div class="ch-head"><div class="ch-badge">03</div><h2>Điểm chuẩn Z, phân phối chuẩn và nền tảng thống kê suy diễn</h2></div>
+
+    <h3 class="sub">3.1. Phân phối chuẩn (Normal Curve)</h3>
+    <p>Phân phối chuẩn là một đường cong hình chuông, ĐỐI XỨNG, ĐƠN ĐỈNH. Có 2 đặc điểm định lượng quan trọng (thử kéo thanh trượt ở đầu trang để trực quan hoá):</p>
+    <ul class="plain">
+      <li>Khoảng ±1 SD quanh Mean chứa khoảng <b>68%</b> số điểm số</li>
+      <li>Khoảng ±2 SD quanh Mean chứa khoảng <b>95%</b> số điểm số</li>
+      <li>Khoảng ±3 SD quanh Mean chứa khoảng <b>99.7%</b> số điểm số</li>
+    </ul>
+    <div class="mnemonic"><span class="ic">💡</span><p>Quy tắc "68 – 95 – 99.7": càng ra xa Mean theo từng độ lệch chuẩn, % số điểm số cộng dồn càng tiệm cận 100%.</p></div>
+
+    <h3 class="sub">3.2. Điểm chuẩn Z (Z-score)</h3>
+    <p><b>Ý nghĩa:</b> Z-score cho biết một điểm số CÁCH Mean bao nhiêu ĐỘ LỆCH CHUẨN, và về hướng nào. Đây là cách "chuẩn hóa" để so sánh các điểm số đến từ các thang đo khác nhau.</p>
+    <div class="formula">
+      <div class="f-line">Z = (X − M) / SD</div>
+      <div class="f-line">X = Z(SD) + M</div>
+    </div>
+    <div class="example">
+      <div class="ex-title">✎ Ví dụ tính tay — Z-score</div>
+      <p>Điểm bài kiểm tra nghiệp vụ của phòng kinh doanh có M = 70, SD = 10.</p>
+      <p>Nhân viên A đạt 85 điểm → Z = (85−70)/10 = <b>1.5</b> → cao hơn trung bình 1.5 độ lệch chuẩn.</p>
+      <p class="res">Nhân viên B đạt 55 điểm → Z = (55−70)/10 = <b>−1.5</b> → thấp hơn trung bình 1.5 độ lệch chuẩn. Z-score giúp so sánh 2 người trên 2 thang điểm KHÁC NHAU một cách công bằng.</p>
+    </div>
+
+    <h3 class="sub">3.3. Phân phối mẫu và sai số chuẩn</h3>
+    <p><b>Phân phối mẫu (Sampling distribution):</b> phân phối lý thuyết của TẤT CẢ các giá trị trung bình có thể có, nếu ta lấy vô số mẫu ngẫu nhiên cùng cỡ N từ một tổng thể.</p>
+    <p><b>Sai số chuẩn (Standard Error, SD_M):</b> độ lệch chuẩn của phân phối mẫu — cho biết trung bình MẪU dao động quanh trung bình TỔNG THỂ bao nhiêu.</p>
+    <div class="formula"><div class="f-line">SD_M = SD / √N</div></div>
+    <p>N càng lớn → SD_M càng nhỏ → trung bình mẫu càng đáng tin cậy. Đây là lý do khảo sát mẫu lớn (500 học viên) đáng tin hơn mẫu nhỏ (10 học viên).</p>
+    <h4 class="subsub">Định lý giới hạn trung tâm (Central Limit Theorem)</h4>
+    <p>Dù tổng thể có hình dạng bất kỳ, phân phối của các TRUNG BÌNH MẪU (khi N ≥ 30) sẽ tiến gần tới phân phối chuẩn — nền tảng cho phép dùng kiểm định dựa trên phân phối chuẩn/t ngay cả khi tổng thể không hẳn chuẩn.</p>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 3</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>Một điểm số có Z = 0 nói lên điều gì về vị trí của nó so với Mean?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Điểm số đó đúng bằng Mean (không lệch).</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>Cho M = 50, SD = 8. Một điểm số X = 42 có Z bằng bao nhiêu?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Z = (42−50)/8 = −1.</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>Nếu Z = 2, SD = 5, M = 100, thì điểm thô X tương ứng là bao nhiêu?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">X = 2(5)+100 = 110.</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>Sai số chuẩn (Standard Error) khác gì với Độ lệch chuẩn (SD) thông thường?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">SD đo độ phân tán của các điểm số cá nhân; Sai số chuẩn đo độ phân tán của các TRUNG BÌNH MẪU quanh trung bình tổng thể.</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>Vì sao cỡ mẫu (N) lớn hơn lại làm cho sai số chuẩn nhỏ hơn?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">N lớn hơn → chia cho √N lớn hơn → SE nhỏ hơn → trung bình mẫu ước lượng ổn định, đáng tin hơn → nên dùng cỡ mẫu đủ lớn khi khảo sát.</div></div>
+    </div>
+  </section>
+  <section class="chapter" id="ch45">
+    <div class="ch-head"><div class="ch-badge">04</div><h2>Logic kiểm định giả thuyết (Hypothesis Testing)</h2></div>
+
+    <h3 class="sub">4.1. Bản chất của kiểm định giả thuyết</h3>
+    <p>Kiểm định giả thuyết là quy trình dùng dữ liệu MẪU để trả lời câu hỏi: "Kết quả quan sát được có phải chỉ do NGẪU NHIÊN hay phản ánh một hiệu ứng THẬT SỰ tồn tại ở tổng thể?"</p>
+    <div class="example">
+      <div class="ex-title">📎 Ví dụ dẫn nhập</div>
+      <p>Bạn tổ chức một khóa đào tạo kỹ năng bán hàng. Điểm kiểm tra trung bình của học viên TĂNG từ 65 lên 72 sau khóa học. Câu hỏi đặt ra: mức tăng 7 điểm này có phải do khóa học THỰC SỰ có tác dụng, hay chỉ là dao động ngẫu nhiên giữa 2 lần kiểm tra?</p>
+    </div>
+
+    <h3 class="sub">4.2. Giả thuyết H0 và H1</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Ký hiệu</th><th>Tên gọi</th><th>Nội dung</th></tr></thead>
+      <tbody>
+        <tr><td>H0 (Null)</td><td>Giả thuyết không / rỗng</td><td>KHÔNG có sự khác biệt / mối liên hệ ở tổng thể — khác biệt quan sát được chỉ do ngẫu nhiên</td></tr>
+        <tr><td>H1 (Alternative / Ha)</td><td>Giả thuyết thay thế</td><td>CÓ sự khác biệt / mối liên hệ thực sự ở tổng thể</td></tr>
+      </tbody>
+    </table></div>
+    <p>Kiểm định một đuôi (one-tailed) dùng khi chỉ quan tâm hướng cụ thể; hai đuôi (two-tailed) dùng khi chỉ quan tâm CÓ khác biệt hay không — lựa chọn mặc định phổ biến nhất.</p>
+
+    <h3 class="sub">4.3. Quy trình 5 bước kiểm định giả thuyết</h3>
+    <ol class="plain">
+      <li><b>Bước 1:</b> Phát biểu lại giả thuyết dưới dạng H0 và H1 về TỔNG THỂ.</li>
+      <li><b>Bước 2:</b> Xác định đặc điểm của phân phối so sánh (VD: phân phối t, F...).</li>
+      <li><b>Bước 3:</b> Xác định điểm cắt (cutoff) — dựa vào mức ý nghĩa alpha (α, thường .05).</li>
+      <li><b>Bước 4:</b> Tính điểm số của mẫu trên phân phối so sánh.</li>
+      <li><b>Bước 5:</b> Ra quyết định — BÁC BỎ hay KHÔNG BÁC BỎ H0.</li>
+    </ol>
+    <div class="mnemonic"><span class="ic">💡</span><p>5 bước = <b>"GIẢ – PHÂN – CẮT – TÍNH – QUYẾT"</b>: Giả thuyết → Phân phối so sánh → điểm Cắt → Tính điểm mẫu → Quyết định.</p></div>
+
+    <h3 class="sub">4.4. Sai lầm loại I và loại II</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Loại sai lầm</th><th>Định nghĩa</th><th>Ví dụ</th></tr></thead>
+      <tbody>
+        <tr><td>Loại I (α)</td><td>Bác bỏ H0 trong khi H0 ĐÚNG</td><td>Kết luận khóa đào tạo có hiệu quả, nhưng thực ra không</td></tr>
+        <tr><td>Loại II (β)</td><td>KHÔNG bác bỏ H0 trong khi H0 SAI</td><td>Kết luận khóa đào tạo không có tác dụng, nhưng thực ra CÓ hiệu quả</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mnemonic"><span class="ic">💡</span><p>Loại I giống "báo động giả" (chuông kêu nhưng không có cháy); Loại II giống "bỏ lọt" (có cháy thật nhưng chuông không kêu).</p></div>
+
+    <div class="notebox">
+      <p><b>⚠️ "Không bác bỏ H0" KHÔNG có nghĩa là "không có sự khác biệt"</b></p>
+      <p>Đây là lỗi diễn giải NGHIÊM TRỌNG và phổ biến nhất. Không bác bỏ H0 CHỈ có nghĩa là: chưa có đủ bằng chứng thống kê để khẳng định có sự khác biệt. Cách diễn đạt đúng là "không tìm thấy bằng chứng có ý nghĩa thống kê", KHÔNG viết "đã chứng minh không có khác biệt".</p>
+    </div>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 4 &amp; 5</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>H0 và H1 khác nhau như thế nào? Đặt H0/H1 cho nghiên cứu: "Khóa đào tạo có làm tăng điểm kiểm tra nghiệp vụ hay không?"</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">H0: đào tạo không làm thay đổi điểm kiểm tra (μ_sau = μ_trước). H1: đào tạo làm thay đổi/tăng điểm kiểm tra (μ_sau ≠ hoặc &gt; μ_trước).</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>Liệt kê đúng thứ tự 5 bước kiểm định giả thuyết.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">(1) Phát biểu H0/H1 → (2) Xác định phân phối so sánh → (3) Xác định điểm cắt → (4) Tính điểm mẫu → (5) Ra quyết định.</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>Phân biệt sai lầm loại I và loại II bằng ví dụ của riêng bạn trong lĩnh vực bảo hiểm/đào tạo.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Loại I: kết luận khóa đào tạo hiệu quả trong khi thực ra không. Loại II: kết luận khóa đào tạo không hiệu quả trong khi thực ra nó có tác dụng.</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>Vì sao câu "không bác bỏ H0 nghĩa là không có sự khác biệt" là SAI?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Vì không bác bỏ được H0 chỉ có nghĩa là CHƯA ĐỦ BẰNG CHỨNG thống kê, không đồng nghĩa với việc đã CHỨNG MINH được rằng không có khác biệt.</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>Khi nào nên dùng kiểm định một đuôi thay vì hai đuôi?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Khi có cơ sở lý thuyết/thực tiễn để chỉ quan tâm MỘT hướng cụ thể của khác biệt.</div></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch6">
+    <div class="ch-head"><div class="ch-badge">06</div><h2>Ý nghĩa thống kê, Effect Size và Power</h2></div>
+
+    <h3 class="sub">6.1. p-value thực sự nói lên điều gì?</h3>
+    <p>p-value KHÔNG phải là "xác suất H0 đúng". Định nghĩa chính xác: p-value là XÁC SUẤT thu được kết quả (hoặc cực đoan hơn) như đã quan sát, GIẢ SỬ H0 là đúng.</p>
+    <div class="example">
+      <div class="ex-title">📎 Diễn giải đúng vs sai</div>
+      <p>✅ ĐÚNG: "Nếu khóa đào tạo THỰC SỰ không có tác dụng gì (H0 đúng), thì xác suất để ta quan sát được mức chênh lệch điểm số lớn như đã thấy (hoặc lớn hơn) chỉ là 3% (p = .03)."</p>
+      <p class="res">❌ SAI: "Có 97% khả năng khóa đào tạo có tác dụng thật." — p-value KHÔNG cho biết xác suất giả thuyết nào đúng.</p>
+    </div>
+    <p>Quy ước: nếu p &lt; α (thường .05) → BÁC BỎ H0, kết luận kết quả "có ý nghĩa thống kê".</p>
+
+    <h3 class="sub">6.2. Ý nghĩa thống kê KHÁC ý nghĩa thực tiễn</h3>
+    <p>Một kết quả có thể "có ý nghĩa thống kê" (p&lt;.05) nhưng KHÔNG có giá trị thực tiễn nếu mức chênh lệch quá nhỏ để tạo ra tác động thực sự.</p>
+    <div class="example">
+      <div class="ex-title">📎 Ví dụ minh họa</div>
+      <p>Với N = 5.000 tư vấn viên, khóa đào tạo giúp doanh số trung bình tăng từ 10.000.000đ lên 10.050.000đ/tháng. Với mẫu quá lớn, chênh lệch nhỏ này VẪN có thể cho p&lt;.05 (có ý nghĩa THỐNG KÊ). Nhưng về kinh doanh, mức tăng 50.000đ gần như không đáng kể (không có ý nghĩa THỰC TIỄN).</p>
+    </div>
+    <div class="mnemonic"><span class="ic">💡</span><p>"Ý nghĩa thống kê" trả lời CÓ HAY KHÔNG có khác biệt. "Ý nghĩa thực tiễn / Effect size" trả lời khác biệt đó LỚN HAY NHỎ. → LUÔN báo cáo effect size đi kèm p-value.</p></div>
+
+    <h3 class="sub">6.3. Kích thước hiệu ứng — Cohen's d</h3>
+    <p><b>Ý nghĩa:</b> đo mức chênh lệch giữa 2 trung bình, tính theo ĐƠN VỊ độ lệch chuẩn.</p>
+    <div class="formula"><div class="f-line">d = (M1 − M2) / SD</div></div>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Giá trị d</th><th>Mức độ hiệu ứng</th></tr></thead>
+      <tbody><tr><td>≈ 0.2</td><td>Nhỏ (small)</td></tr><tr><td>≈ 0.5</td><td>Trung bình (medium)</td></tr><tr><td>≈ 0.8 trở lên</td><td>Lớn (large)</td></tr></tbody>
+    </table></div>
+
+    <h3 class="sub">6.4. Độ mạnh kiểm định (Statistical Power)</h3>
+    <p><b>Định nghĩa:</b> Power là xác suất BÁC BỎ ĐÚNG H0 khi H0 thực sự SAI. Power = 1 − β.</p>
+    <p>Các yếu tố làm TĂNG Power:</p>
+    <ul class="plain">
+      <li>Cỡ mẫu (N) lớn hơn</li>
+      <li>Kích thước hiệu ứng thực tế lớn hơn</li>
+      <li>Mức ý nghĩa α lớn hơn (đánh đổi tăng nguy cơ sai lầm loại I)</li>
+      <li>Kiểm định một đuôi (nếu phù hợp)</li>
+      <li>Giảm sai số đo lường / biến thiên trong dữ liệu</li>
+    </ul>
+    <div class="mnemonic"><span class="ic">💡</span><p>Power giống "độ nhạy của camera an ninh": camera càng nhạy (Power cao) thì càng ít bỏ sót kẻ trộm thật (sai lầm loại II) đi qua.</p></div>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 6</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>Định nghĩa chính xác của p-value là gì? Nêu 1 cách diễn giải SAI thường gặp.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">p-value là xác suất quan sát được kết quả (hoặc cực đoan hơn) NẾU H0 đúng. Diễn giải sai phổ biến: coi p-value là "xác suất H0 đúng/sai".</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>Vì sao một kết quả có thể có ý nghĩa thống kê nhưng không có ý nghĩa thực tiễn?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Vì với mẫu rất lớn, ngay cả khác biệt rất nhỏ (không có giá trị thực tiễn) cũng có thể đạt p&lt;.05.</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>Cohen's d = 0.9 được xem là hiệu ứng ở mức nào?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Hiệu ứng lớn (large effect).</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>Liệt kê 3 yếu tố có thể làm TĂNG power của một kiểm định.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Tăng N; tăng effect size thực; tăng α (đánh đổi rủi ro sai lầm loại I).</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>Power của một kiểm định được định nghĩa như thế nào, liên hệ với sai lầm loại II ra sao?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Power = 1−β = xác suất phát hiện đúng hiệu ứng thật khi nó tồn tại; Power càng cao thì xác suất mắc sai lầm loại II (β) càng thấp.</div></div>
+    </div>
+  </section>
+  <section class="chapter" id="ch78">
+    <div class="ch-head"><div class="ch-badge">07</div><h2>Các phép kiểm định t (T-tests)</h2></div>
+
+    <h3 class="sub">7.1. Vì sao dùng t thay vì Z?</h3>
+    <p>Kiểm định Z đòi hỏi biết độ lệch chuẩn CỦA TỔNG THỂ (σ) — điều gần như không bao giờ có trong thực tế. Kiểm định t được dùng khi ta CHỈ CÓ dữ liệu mẫu và phải ƯỚC LƯỢNG độ biến thiên của tổng thể từ chính mẫu đó (dùng S², chia cho N−1). Phân phối t "bè" hơn (đuôi dày hơn) khi cỡ mẫu nhỏ, và càng gần phân phối chuẩn khi N (hay df) tăng lên.</p>
+
+    <h3 class="sub">7.2. Ba loại kiểm định t — bảng so sánh</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Tiêu chí</th><th>1 mẫu</th><th>Phụ thuộc (Paired)</th><th>Độc lập</th></tr></thead>
+      <tbody>
+        <tr><td>Khi nào dùng</td><td>So sánh 1 nhóm với 1 giá trị/trung bình tổng thể</td><td>So sánh 2 lần đo TRÊN CÙNG một nhóm (trước-sau) hoặc ghép cặp</td><td>So sánh trung bình của 2 NHÓM ĐỘC LẬP, khác đối tượng</td></tr>
+        <tr><td>Ví dụ</td><td>So sánh điểm lớp với chuẩn quốc gia = 70</td><td>Điểm nghiệp vụ TRƯỚC/SAU đào tạo của CÙNG nhóm</td><td>Doanh số TVV đào tạo online vs trực tiếp (2 nhóm khác nhau)</td></tr>
+        <tr><td>Biến tính t</td><td>Điểm thô X</td><td>Điểm hiệu D = X2 − X1</td><td>Hiệu 2 trung bình nhóm (M1 − M2)</td></tr>
+        <tr><td>Bậc tự do (df)</td><td>N − 1</td><td>N − 1 (N = số cặp)</td><td>(n1−1)+(n2−1) = N − 2</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mnemonic"><span class="ic">💡</span><p>PHỤ THUỘC = cùng NGƯỜI đo 2 lần (before-after, ghép cặp). ĐỘC LẬP = 2 NHÓM người khác nhau hoàn toàn.</p></div>
+
+    <h3 class="sub">7.3. T-test mẫu phụ thuộc — chi tiết</h3>
+    <div class="formula">
+      <div class="f-line">Bước 1: D = X2 − X1 (mỗi cặp)</div>
+      <div class="f-line">Bước 2: MD = ΣD / N</div>
+      <div class="f-line">Bước 3: SD_D = √[Σ(D − MD)² / (N − 1)]</div>
+      <div class="f-line">Bước 4: S_MD = SD_D / √N</div>
+      <div class="f-line">Bước 5: t = MD / S_MD , &nbsp; df = N − 1</div>
+    </div>
+    <div class="example">
+      <div class="ex-title">✎ Ví dụ tính tay — T-test mẫu phụ thuộc</div>
+      <p>Điểm kiểm tra nghiệp vụ của 5 nhân viên TRƯỚC và SAU khóa đào tạo:</p>
+      <p>Trước: 60, 65, 70, 55, 62 | Sau: 68, 70, 75, 60, 70</p>
+      <p><b>D (Sau−Trước):</b> 8, 5, 5, 5, 8 → MD = 31/5 = 6.2</p>
+      <p><b>Độ lệch (D−MD):</b> 1.8, −1.2, −1.2, −1.2, 1.8 → bình phương: 3.24,1.44,1.44,1.44,3.24 → SS=10.8</p>
+      <p>SD_D = √(10.8/4) = √2.7 ≈ 1.64 → S_MD = 1.64/√5 ≈ 0.734</p>
+      <p class="res">t = 6.2/0.734 ≈ 8.45, df = 4. So với t tới hạn (df=4, α=.05, hai đuôi) ≈ 2.776 → t=8.45 &gt; 2.776 → BÁC BỎ H0.<br>APA: t(4) = 8.45, p &lt; .05</p>
+    </div>
+
+    <h3 class="sub">7.4. T-test mẫu độc lập — chi tiết</h3>
+    <div class="formula">
+      <div class="f-line">S²pooled = [SS1 + SS2] / [(n1−1)+(n2−1)]</div>
+      <div class="f-line">S²M1 = S²pooled/n1 ; S²M2 = S²pooled/n2</div>
+      <div class="f-line">S(M1−M2) = √(S²M1 + S²M2)</div>
+      <div class="f-line">t = (M1 − M2) / S(M1−M2) , &nbsp; df = (n1−1)+(n2−1)</div>
+    </div>
+    <div class="example">
+      <div class="ex-title">✎ Ví dụ tính tay — T-test mẫu độc lập (rút gọn)</div>
+      <p>Online (n1=4): 10,12,11,13 → M1=11.5 | Trực tiếp (n2=4): 14,16,15,17 → M2=15.5</p>
+      <p>SS1 = 5.0 ; SS2 = 5.0 → S²pooled = 10/6 ≈ 1.667</p>
+      <p>S²M1=S²M2=0.417 → S(M1−M2)=√0.834 ≈ 0.913</p>
+      <p class="res">t = (11.5−15.5)/0.913 ≈ −4.38, df=6. t tới hạn (df=6,α=.05) ≈ 2.447 → |t|&gt;2.447 → BÁC BỎ H0.<br>APA: t(6) = −4.38, p &lt; .05</p>
+    </div>
+
+    <h3 class="sub">7.5. Cách viết kết quả theo chuẩn APA</h3>
+    <div class="formula"><div class="f-line">t(df) = giá trị t, p = giá trị p</div></div>
+    <p>Ví dụ đầy đủ: "Điểm nghiệp vụ sau đào tạo (M = 68.6, SD = ...) cao hơn có ý nghĩa thống kê so với trước đào tạo (M = 62.4, SD = ...), t(4) = 8.45, p &lt; .05, d = 3.78." — Luôn kèm Mean/SD hoặc effect size bên cạnh t và p.</p>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 7 &amp; 8</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>Khi nào dùng t-test mẫu độc lập, khi nào dùng t-test mẫu phụ thuộc? Cho ví dụ khác với tài liệu.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Độc lập: 2 nhóm đối tượng khác nhau (VD: nhóm nam vs nữ). Phụ thuộc: cùng 1 nhóm đo 2 lần hoặc các cặp ghép đôi (VD: điểm trước-sau của cùng nhân viên).</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>Bậc tự do (df) của t-test mẫu độc lập với n1=10, n2=12 là bao nhiêu?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">df = (10−1)+(12−1) = 9+11 = 20.</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>Trong t-test mẫu phụ thuộc, biến trung gian nào được tính trước khi tính t?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Điểm hiệu D = X2−X1 của từng cặp, sau đó tính MD và S_MD.</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>Viết đúng cú pháp APA để báo cáo kết quả t-test với t=3.21, df=18, p=.004.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">t(18) = 3.21, p = .004.</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>Vì sao t-test dùng phân phối t thay vì phân phối chuẩn Z?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Vì độ lệch chuẩn tổng thể (σ) thường không biết, phải ước lượng từ mẫu (S), khiến độ bất định tăng, đòi hỏi phân phối "bè" hơn (t) thay vì Z, đặc biệt khi N nhỏ.</div></div>
+    </div>
+  </section>
+  <section class="chapter" id="ch910">
+    <div class="ch-head"><div class="ch-badge">09</div><h2>Phân tích phương sai (ANOVA)</h2></div>
+
+    <h3 class="sub">9.1. Vì sao không dùng nhiều t-test liên tiếp?</h3>
+    <p>Khi cần so sánh từ 3 NHÓM trở lên, nếu chạy nhiều t-test từng cặp, sai lầm loại I sẽ TÍCH LŨY (mỗi lần kiểm định có 5% rủi ro sai). ANOVA giải quyết vấn đề này bằng MỘT phép kiểm định DUY NHẤT cho toàn bộ các nhóm.</p>
+
+    <h3 class="sub">9.2. Logic của ANOVA — tỉ số F</h3>
+    <p><b>Ý tưởng cốt lõi:</b> so sánh BIẾN THIÊN GIỮA CÁC NHÓM với BIẾN THIÊN TRONG NỘI BỘ TỪNG NHÓM (sai số ngẫu nhiên).</p>
+    <div class="formula"><div class="f-line">F = MS_Between / MS_Within</div></div>
+    <p>Nếu F LỚN → biến thiên GIỮA nhóm lớn hơn nhiều so với biến thiên NGẪU NHIÊN trong nhóm → khả năng các nhóm THỰC SỰ khác nhau.</p>
+    <div class="mnemonic"><span class="ic">💡</span><p>F giống "tỷ số tín hiệu/nhiễu": Tử số = tín hiệu thật (khác biệt giữa nhóm), Mẫu số = nhiễu (biến thiên tự nhiên trong nhóm).</p></div>
+
+    <h3 class="sub">9.3. ANOVA một yếu tố (One-way) — các bước tính</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Nguồn biến thiên</th><th>SS</th><th>df</th><th>MS = SS/df</th></tr></thead>
+      <tbody>
+        <tr><td>Giữa nhóm</td><td>Σ n_k(M_k − M_tổng)²</td><td>k − 1</td><td>SS_Between/df_Between</td></tr>
+        <tr><td>Trong nhóm</td><td>Σ SS từng nhóm</td><td>N − k</td><td>SS_Within/df_Within</td></tr>
+        <tr><td>Tổng</td><td>SS_Between+SS_Within</td><td>N − 1</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <div class="example">
+      <div class="ex-title">✎ Ví dụ tính tay — ANOVA 3 nhóm (rút gọn)</div>
+      <p>Doanh số (triệu đồng), mỗi nhóm n=3: Online: 10,12,11 (M=11) | Trực tiếp: 14,16,15 (M=15) | Kết hợp: 18,20,19 (M=19)</p>
+      <p>M tổng = 15. SS_Between = 3(16)+3(0)+3(16) = 96. SS_Within = 2+2+2 = 6.</p>
+      <p>df_Between=2, df_Within=6 → MS_Between=48, MS_Within=1</p>
+      <p class="res">F = 48/1 = 48, df=(2,6). F tới hạn ≈ 5.14 → BÁC BỎ H0.<br>APA: F(2, 6) = 48.00, p &lt; .05</p>
+    </div>
+
+    <h3 class="sub">9.4. Sau ANOVA có ý nghĩa: kiểm định hậu định</h3>
+    <p>ANOVA có ý nghĩa CHỈ cho biết "có ít nhất 1 nhóm khác biệt", KHÔNG cho biết NHÓM NÀO khác nhóm nào. Cần chạy thêm post-hoc (VD: Tukey HSD).</p>
+    <div class="formula"><div class="f-line">η² = SS_Between / SS_Total</div></div>
+    <p>η² cho biết % biến thiên được GIẢI THÍCH bởi biến nhóm. Quy ước: .01 nhỏ, .06 trung bình, .14+ lớn.</p>
+
+    <h3 class="sub">9.5–9.6. ANOVA hai yếu tố (Factorial) — công thức tính tay ĐẦY ĐỦ</h3>
+    <p>Dùng khi có 2 biến độc lập cùng lúc, VD: Hình thức đào tạo (Online/Trực tiếp) × Kinh nghiệm (Mới/Cũ). Cho ra 3 kết quả F: hiệu ứng chính yếu tố A, hiệu ứng chính yếu tố B, và <b>hiệu ứng tương tác A×B</b> (khi tác động của A lên biến phụ thuộc THAY ĐỔI tùy mức độ của B).</p>
+    <div class="formula">
+      <div class="f-line">SS_Total = SS_A + SS_B + SS_AxB + SS_Within</div>
+      <div class="f-line">SS_A = Σ n_hàng(M_hàng − M_tổng)²</div>
+      <div class="f-line">SS_B = Σ n_cột(M_cột − M_tổng)²</div>
+      <div class="f-line">SS_Cells = Σ n_ô(M_ô − M_tổng)²</div>
+      <div class="f-line">SS_AxB = SS_Cells − SS_A − SS_B</div>
+    </div>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Nguồn</th><th>df</th><th>F</th></tr></thead>
+      <tbody>
+        <tr><td>Yếu tố A</td><td>số mức A − 1</td><td>MS_A / MS_Within</td></tr>
+        <tr><td>Yếu tố B</td><td>số mức B − 1</td><td>MS_B / MS_Within</td></tr>
+        <tr><td>Tương tác A×B</td><td>df_A × df_B</td><td>MS_AxB / MS_Within</td></tr>
+        <tr><td>Trong ô (Within)</td><td>N − số ô</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <div class="example">
+      <div class="ex-title">✎ Ví dụ tính tay — ANOVA hai yếu tố 2×2 (rút gọn)</div>
+      <p>Doanh số theo Hình thức × Kinh nghiệm, mỗi ô n=2: Online-Mới: 8,10(M=9) | Online-Cũ: 14,16(M=15) | Trực tiếp-Mới: 12,14(M=13) | Trực tiếp-Cũ: 13,15(M=14)</p>
+      <p>M tổng=12.75. M hàng Online=12, Trực tiếp=13.5. M cột Mới=11, Cũ=14.5.</p>
+      <p>SS_A = 4(0.5625)+4(0.5625) = 4.5 | SS_B = 4(3.0625)+4(3.0625) = 24.5</p>
+      <p>SS_Cells = 28.13+10.13+0.125+3.125 = 41.5 → SS_AxB = 41.5−4.5−24.5 = 12.5</p>
+      <p>SS_Within = 2×4 ô = 8. df_A=1, df_B=1, df_AxB=1, df_Within=4. MS_Within=2.</p>
+      <p class="res">F_A=(4.5/1)/2=2.25 | F_B=(24.5/1)/2=12.25 | F_AxB=(12.5/1)/2=6.25<br>Diễn giải: Kinh nghiệm có hiệu ứng chính mạnh nhất; Tương tác A×B cũng đáng chú ý — tác động của Hình thức đào tạo lên doanh số KHÁC NHAU tùy nhóm Kinh nghiệm.</p>
+    </div>
+    <div class="mnemonic"><span class="ic">💡</span><p>Khi đọc kết quả ANOVA 2 yếu tố: LUÔN xem hiệu ứng TƯƠNG TÁC trước. Nếu tương tác có ý nghĩa, diễn giải hiệu ứng chính riêng lẻ có thể GÂY HIỂU LẦM.</p></div>
+    <h4 class="subsub">Nhận diện tương tác qua biểu đồ</h4>
+    <p>Vẽ 2 đường biểu diễn trung bình của yếu tố A tại từng mức của yếu tố B. 2 đường SONG SONG → không có tương tác. 2 đường CẮT NHAU hoặc phân kỳ rõ → có khả năng tồn tại tương tác.</p>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 9 &amp; 10</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>Vì sao không nên chạy nhiều t-test riêng lẻ để so sánh 3 nhóm trở lên?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Vì chạy nhiều t-test riêng lẻ làm tích lũy sai lầm loại I (mỗi lần kiểm định đều có rủi ro sai 5%).</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>F-ratio là tỉ số giữa 2 loại biến thiên nào?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Biến thiên GIỮA các nhóm (MS_Between) so với biến thiên TRONG nội bộ từng nhóm (MS_Within).</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>Nếu k=4 nhóm, N=40 quan sát, df_Between và df_Within bằng bao nhiêu?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">df_Between = 4−1 = 3; df_Within = 40−4 = 36.</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>ANOVA có F đáng kể (p&lt;.05) cho biết điều gì và KHÔNG cho biết điều gì? Cần làm gì tiếp theo?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Chỉ cho biết CÓ ít nhất 1 nhóm khác biệt, KHÔNG cho biết nhóm nào khác nhóm nào → cần chạy kiểm định hậu định (post-hoc, VD Tukey).</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>Hiệu ứng tương tác trong ANOVA 2 yếu tố nghĩa là gì? Cho 1 ví dụ.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Là khi tác động của 1 yếu tố lên biến phụ thuộc THAY ĐỔI tùy theo mức độ của yếu tố kia. VD: đào tạo Online hiệu quả hơn với người mới, nhưng đào tạo Trực tiếp hiệu quả hơn với người có kinh nghiệm.</div></div>
+      <div class="qa"><div class="q"><span class="qn">6.</span><p>Với thiết kế ANOVA 2×3, df_A, df_B, df_AxB lần lượt bằng bao nhiêu?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">df_A = 2−1 = 1; df_B = 3−1 = 2; df_AxB = 1×2 = 2.</div></div>
+      <div class="qa"><div class="q"><span class="qn">7.</span><p>Vì sao nên xem xét hiệu ứng tương tác TRƯỚC khi diễn giải các hiệu ứng chính?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Vì nếu có tương tác đáng kể, ý nghĩa của hiệu ứng chính có thể GÂY HIỂU LẦM — tác động của 1 yếu tố không đồng nhất trên mọi mức của yếu tố kia.</div></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch11">
+    <div class="ch-head"><div class="ch-badge">11</div><h2>Tương quan (Correlation)</h2></div>
+
+    <h3 class="sub">11.1. Khái niệm và biểu đồ phân tán</h3>
+    <p>Tương quan đo mối quan hệ TUYẾN TÍNH giữa HAI biến định lượng (không phân biệt biến nào là "nguyên nhân"). Biểu đồ phân tán (scatter diagram) là công cụ trực quan đầu tiên để "nhìn" ra dạng tương quan.</p>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Dạng tương quan</th><th>Mô tả</th><th>Ví dụ</th></tr></thead>
+      <tbody>
+        <tr><td>Dương (Positive)</td><td>X tăng thì Y cũng tăng</td><td>Giờ luyện tập càng nhiều → điểm kỹ năng càng cao</td></tr>
+        <tr><td>Âm (Negative)</td><td>X tăng thì Y giảm</td><td>Kinh nghiệm càng nhiều → tỷ lệ nghỉ việc càng giảm</td></tr>
+        <tr><td>Không tương quan</td><td>Không có mối liên hệ tuyến tính rõ</td><td>Màu tóc và doanh số bán hàng</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="sub">11.2. Hệ số tương quan Pearson (r)</h3>
+    <p><b>Ý nghĩa:</b> r đo ĐỘ MẠNH và HƯỚNG của mối quan hệ tuyến tính, r ∈ [−1, +1].</p>
+    <div class="formula">
+      <div class="f-line">r = Σ(Zx × Zy) / N</div>
+      <div class="f-note">Zx, Zy = điểm chuẩn Z của từng biến X, Y tương ứng với mỗi đối tượng</div>
+    </div>
+    <div class="example">
+      <div class="ex-title">✎ Ví dụ tính tay — Hệ số tương quan r (rút gọn)</div>
+      <p>Giờ đào tạo (X): 2,4,6,8 (Mx=5, SDx≈2.236) | Điểm kỹ năng (Y): 50,60,70,90 (My=67.5, SDy≈14.79)</p>
+      <p>Zx: −1.34,−0.45,0.45,1.34 | Zy: −1.18,−0.51,0.17,1.52</p>
+      <p>Zx×Zy: 1.58,0.23,0.08,2.04 → tổng=3.93</p>
+      <p class="res">r = 3.93/4 ≈ 0.98 → tương quan dương RẤT MẠNH.</p>
+    </div>
+
+    <h3 class="sub">11.3. Kiểm định ý nghĩa của r và Effect Size</h3>
+    <p>r từ mẫu cần được kiểm định xem có khác 0 (ở tổng thể) một cách có ý nghĩa hay không (dùng t hoặc bảng r tới hạn, df=N−2). Kích thước hiệu ứng chính là r² — % biến thiên của Y được giải thích bởi X.</p>
+    <div class="mnemonic"><span class="ic">💡</span><p>r² × 100% = % biến thiên "giải thích được". VD r=0.98 → r²≈0.96 → 96% biến thiên điểm kỹ năng giải thích bởi số giờ đào tạo.</p></div>
+
+    <h3 class="sub">11.4. Tương quan KHÔNG phải là nhân quả</h3>
+    <p>Nguyên tắc SỐNG CÒN khi diễn giải. Có 3 khả năng: (1) X gây ra Y; (2) Y gây ra X; (3) biến thứ ba Z gây ra CẢ HAI (biến gây nhiễu).</p>
+    <div class="example">
+      <div class="ex-title">📎 Ví dụ minh họa</div>
+      <p>Số lượng cà phê tiêu thụ tại văn phòng và doanh số bán hàng có thể tương quan dương — không phải cà phê "gây ra" doanh số, mà có thể do biến thứ ba: khối lượng công việc mùa cao điểm khiến cả 2 biến cùng tăng.</p>
+    </div>
+
+    <h3 class="sub">11.5. Pearson r và Spearman rho</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Tiêu chí</th><th>Pearson r</th><th>Spearman rho (ρ)</th></tr></thead>
+      <tbody>
+        <tr><td>Loại dữ liệu</td><td>Cả 2 biến Khoảng/Tỷ lệ</td><td>Ít nhất 1 biến Thứ bậc, hoặc không đạt chuẩn</td></tr>
+        <tr><td>Điều kiện</td><td>Quan hệ tuyến tính, phân phối gần chuẩn</td><td>Không yêu cầu phân phối chuẩn</td></tr>
+        <tr><td>Cách tính</td><td>Dựa trên điểm chuẩn Z</td><td>Dựa trên THỨ HẠNG (rank)</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 11</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>r = −0.75 cho biết điều gì về hướng và độ mạnh của mối quan hệ?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Tương quan ÂM, mức độ khá MẠNH (gần −1).</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>Vì sao "tương quan không chứng minh được nhân quả"? Cho ví dụ có biến gây nhiễu.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Vì tương quan có thể do biến thứ ba gây nhiễu. VD: cà phê và doanh số cùng tăng vì cả 2 đều do "mùa cao điểm công việc" gây ra.</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>r² dùng để làm gì? Nếu r = 0.6, r² bằng bao nhiêu và ý nghĩa là gì?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">r² cho biết % biến thiên của biến này được giải thích bởi biến kia. r=0.6 → r²=0.36 → 36% biến thiên được giải thích.</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>Khi nào nên dùng Spearman rho thay vì Pearson r?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Khi ít nhất 1 biến là thứ bậc (ordinal), hoặc dữ liệu không đạt phân phối chuẩn/có outlier mạnh.</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>Biểu đồ phân tán giúp ích gì trước khi tính hệ số tương quan?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Giúp quan sát trực quan hình dạng mối quan hệ (tuyến tính hay không, có outlier hay không) trước khi vội tính r — vì r chỉ đo mối quan hệ TUYẾN TÍNH.</div></div>
+    </div>
+  </section>
+  <section class="chapter" id="ch12">
+    <div class="ch-head"><div class="ch-badge">12</div><h2>Hồi quy tuyến tính / Dự đoán</h2></div>
+
+    <h3 class="sub">12.1. Từ tương quan đến dự đoán</h3>
+    <p>Tương quan trả lời "2 biến có liên hệ không, mạnh cỡ nào"; hồi quy trả lời câu hỏi thực tiễn hơn: "Biết X, ta có thể DỰ ĐOÁN Y là bao nhiêu?"</p>
+    <p><b>Biến dự đoán (Predictor, X):</b> biến dùng để dự đoán. <b>Biến tiêu chí (Criterion, Y):</b> biến cần dự đoán.</p>
+
+    <h3 class="sub">12.2. Đường hồi quy (Regression Line)</h3>
+    <div class="formula">
+      <div class="f-line">Y' = a + bX</div>
+      <div class="f-note">Y' = giá trị dự đoán · a = hệ số chặn · b = hệ số góc · X = giá trị biến dự đoán</div>
+    </div>
+    <div class="formula">
+      <div class="f-line">b = r × (SDy / SDx)</div>
+      <div class="f-line">a = My − (b × Mx)</div>
+    </div>
+    <p>Nguyên tắc bình phương nhỏ nhất (Least Squares): đường hồi quy được chọn sao cho TỔNG BÌNH PHƯƠNG sai số dự đoán là NHỎ NHẤT có thể — đường "vừa khít" nhất với dữ liệu.</p>
+    <div class="example">
+      <div class="ex-title">✎ Ví dụ tính tay — Hồi quy tuyến tính (dùng lại dữ liệu Chương 11)</div>
+      <p>X = giờ đào tạo: Mx=5, SDx≈2.236 | Y = điểm kỹ năng: My=67.5, SDy≈14.79 | r≈0.98</p>
+      <p>b = 0.98×(14.79/2.236) ≈ 6.48 | a = 67.5−(6.48×5) = 35.1</p>
+      <p><b>Phương trình:</b> Y' = 35.1 + 6.48X</p>
+      <p class="res">Dự đoán khi X=10: Y' = 35.1+64.8 = 99.9 điểm. Mỗi 1 giờ đào tạo tăng thêm, điểm kỹ năng dự kiến tăng ~6.48 điểm.</p>
+    </div>
+
+    <h3 class="sub">12.3. Đánh giá độ chính xác: R²</h3>
+    <p>R² (= r² trong hồi quy đơn biến) cho biết TỶ LỆ % biến thiên của Y được GIẢI THÍCH bởi mô hình. R² càng gần 1 → mô hình càng chính xác.</p>
+    <h4 class="subsub">Hồi quy đa biến (Multiple Regression)</h4>
+    <p>Khi dùng NHIỀU biến dự đoán cùng lúc (X1, X2, X3...), VD: dự đoán doanh số từ số giờ đào tạo, số năm kinh nghiệm, điểm thái độ. Mỗi biến có hệ số hồi quy riêng, cho biết mức đóng góp RIÊNG khi các biến khác giữ không đổi.</p>
+
+    <h3 class="sub">12.4. Cách viết kết quả theo APA</h3>
+    <p>Ví dụ: "Số giờ đào tạo dự đoán có ý nghĩa thống kê điểm kỹ năng bán hàng, b = 6.48, R² = .96, F(1,2) = ..., p &lt; .05."</p>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 12</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>Phân biệt biến dự đoán (predictor) và biến tiêu chí (criterion).</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Biến dự đoán (X) = biến dùng để dự đoán; Biến tiêu chí (Y) = biến cần được dự đoán.</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>Viết công thức tính hệ số góc b từ r, SDx, SDy.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">b = r × (SDy/SDx).</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>Nguyên tắc bình phương nhỏ nhất trong hồi quy nghĩa là gì?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Là nguyên tắc chọn đường hồi quy sao cho tổng bình phương sai số dự đoán (khoảng cách từ điểm dữ liệu thực đến đường hồi quy) là nhỏ nhất.</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>Nếu R² = 0.49, điều đó có ý nghĩa gì về khả năng dự đoán của mô hình?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Mô hình giải thích được 49% biến thiên của Y — mức khá tốt, còn 51% do các yếu tố khác/sai số.</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>Cho phương trình Y' = 20 + 3X. Dự đoán Y khi X = 15.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Y' = 20+3(15) = 20+45 = 65.</div></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch13">
+    <div class="ch-head"><div class="ch-badge">13</div><h2>Kiểm định Chi-bình phương (Chi-Square)</h2></div>
+
+    <h3 class="sub">13.1. Khi nào dùng Chi-square?</h3>
+    <p>Chi-square (χ²) dùng cho biến ĐỊNH DANH (Nominal) — khi dữ liệu là TẦN SUẤT (đếm), KHÔNG phải điểm trung bình. Khác biệt căn bản so với t-test/ANOVA (dùng cho biến Khoảng/Tỷ lệ).</p>
+    <div class="mnemonic"><span class="ic">💡</span><p>t-test/ANOVA so sánh TRUNG BÌNH của biến ĐỊNH LƯỢNG. Chi-square so sánh TẦN SUẤT (đếm) của biến ĐỊNH DANH.</p></div>
+
+    <h3 class="sub">13.2. Hai loại kiểm định Chi-square</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Loại</th><th>Mục đích</th><th>Ví dụ</th></tr></thead>
+      <tbody>
+        <tr><td>Độ phù hợp (Goodness of Fit)</td><td>So sánh phân bố tần suất của MỘT biến với phân bố kỳ vọng</td><td>Tỷ lệ chọn 4 gói bảo hiểm có khác tỷ lệ kỳ vọng (25% mỗi gói) không?</td></tr>
+        <tr><td>Tính độc lập (Independence)</td><td>Mối liên hệ giữa HAI biến định danh</td><td>Giới tính KH có liên quan đến kênh mua bảo hiểm (Online/Đại lý) không?</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="sub">13.3. Công thức và các bước tính</h3>
+    <div class="formula">
+      <div class="f-line">χ² = Σ [ (O − E)² / E ]</div>
+      <div class="f-note">O = tần suất quan sát · E = tần suất kỳ vọng theo H0</div>
+    </div>
+    <div class="formula"><div class="f-line">E (mỗi ô) = (Tổng hàng × Tổng cột) / N</div></div>
+    <div class="example">
+      <div class="ex-title">✎ Ví dụ tính tay — Chi-square độ phù hợp</div>
+      <p>100 KH chọn 1 trong 4 gói bảo hiểm. Kỳ vọng H0: 25 người/gói. Quan sát: A=40, B=20, C=25, D=15</p>
+      <p>χ² = (40−25)²/25 + (20−25)²/25 + (25−25)²/25 + (15−25)²/25 = 9+1+0+4 = 14</p>
+      <p>df = 4−1 = 3. χ² tới hạn (df=3,α=.05) = 7.815 → 14 &gt; 7.815 → BÁC BỎ H0.</p>
+      <p class="res">APA: χ²(3, N=100) = 14.00, p &lt; .05</p>
+    </div>
+
+    <h3 class="sub">13.4. Bậc tự do (df) theo từng loại</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Loại kiểm định</th><th>Công thức df</th></tr></thead>
+      <tbody><tr><td>Goodness of Fit</td><td>df = số danh mục − 1</td></tr><tr><td>Test for Independence</td><td>df = (hàng−1)×(cột−1)</td></tr></tbody>
+    </table></div>
+
+    <h3 class="sub">13.5. Điều kiện áp dụng và Effect Size</h3>
+    <p>Tần suất KỲ VỌNG (E) mỗi ô nên ≥ 5 để kết quả đáng tin cậy. Kích thước hiệu ứng: Phi (φ) cho bảng 2×2; Cramer's V cho bảng lớn hơn — tương tự vai trò của r trong tương quan.</p>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 13</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>Chi-square dùng cho loại biến/loại dữ liệu nào? Khác gì so với t-test?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Dùng cho biến định danh (Nominal), dữ liệu là TẦN SUẤT/đếm số lượng — khác t-test vốn dùng cho biến định lượng và so sánh TRUNG BÌNH.</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>Phân biệt kiểm định độ phù hợp và kiểm định tính độc lập.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Goodness of Fit: so 1 biến định danh với phân bố kỳ vọng. Test for Independence: xem 2 biến định danh có liên hệ với nhau không.</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>Viết công thức tính χ² và giải thích O, E.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">χ² = Σ(O−E)²/E; O = tần suất quan sát thực tế, E = tần suất kỳ vọng theo H0.</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>Một bảng chéo 2 biến định danh có 3 hàng, 2 cột. df bằng bao nhiêu?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">df = (3−1)×(2−1) = 2×1 = 2.</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>Điều kiện tối thiểu về tần suất kỳ vọng (E) để áp dụng Chi-square đáng tin cậy là gì?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Tần suất kỳ vọng (E) của mỗi ô nên ≥ 5.</div></div>
+    </div>
+  </section>
+  <section class="chapter" id="ch14">
+    <div class="ch-head"><div class="ch-badge">14</div><h2>Chiến lược khi phân phối tổng thể không chuẩn</h2></div>
+
+    <h3 class="sub">14.1. Các giả định của kiểm định thống kê thông thường</h3>
+    <p>Các phép kiểm định "tham số" (t-test, ANOVA, Pearson) đều dựa trên một số GIẢ ĐỊNH. Khi bị VI PHẠM nghiêm trọng, kết quả có thể không còn đáng tin cậy.</p>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Giả định</th><th>Nội dung</th><th>Hậu quả nếu vi phạm</th></tr></thead>
+      <tbody>
+        <tr><td>Phân phối chuẩn</td><td>Biến phụ thuộc có phân phối xấp xỉ chuẩn ở tổng thể</td><td>Sai lệch p-value, đặc biệt khi mẫu nhỏ</td></tr>
+        <tr><td>Đồng nhất phương sai</td><td>Các nhóm so sánh có phương sai TƯƠNG ĐƯƠNG nhau</td><td>Kiểm định t/F có thể không chính xác</td></tr>
+        <tr><td>Tính độc lập</td><td>Điểm số người này không ảnh hưởng người khác</td><td>Vi phạm nghiêm trọng làm sai lệch kết quả rất nhiều</td></tr>
+      </tbody>
+    </table></div>
+    <p>Nhờ Định lý giới hạn trung tâm, khi N ĐỦ LỚN (≥30/nhóm), kiểm định t/ANOVA vẫn khá "vững" (robust) ngay cả khi tổng thể không hoàn toàn chuẩn. Vấn đề đáng lo khi mẫu NHỎ và dữ liệu lệch mạnh/có outlier.</p>
+
+    <h3 class="sub">14.2. Hướng giải quyết 1: Biến đổi dữ liệu (Data Transformations)</h3>
+    <p><b>Ý tưởng:</b> áp dụng một phép biến đổi TOÁN HỌC lên toàn bộ điểm số gốc để phân phối mới GẦN CHUẨN hơn, rồi chạy kiểm định tham số trên dữ liệu đã biến đổi.</p>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Phép biến đổi</th><th>Công thức</th><th>Dùng khi nào</th></tr></thead>
+      <tbody>
+        <tr><td>Căn bậc hai</td><td>X' = √X</td><td>Dữ liệu lệch phải VỪA PHẢI (số lần, tần suất đếm)</td></tr>
+        <tr><td>Logarit</td><td>X' = log(X) (hoặc log(X+1))</td><td>Dữ liệu lệch phải MẠNH (thời gian phản ứng, thu nhập)</td></tr>
+        <tr><td>Nghịch đảo</td><td>X' = 1/X</td><td>Dữ liệu lệch phải RẤT MẠNH</td></tr>
+      </tbody>
+    </table></div>
+    <div class="example">
+      <div class="ex-title">📎 Ví dụ minh họa</div>
+      <p>Thời gian xử lý hồ sơ bồi thường thường LỆCH PHẢI (đa số nhanh, số ít mất rất nhiều thời gian). Áp dụng log(X) giúp phân phối "gần chuẩn" hơn, từ đó chạy t-test/ANOVA đáng tin cậy hơn.</p>
+    </div>
+    <p>Lưu ý: kết quả kiểm định được tính trên dữ liệu ĐÃ BIẾN ĐỔI; khi báo cáo Mean/SD mô tả, cần nêu rõ đã áp dụng phép biến đổi nào.</p>
+
+    <h3 class="sub">14.3. Hướng giải quyết 2: Kiểm định thứ hạng / phi tham số</h3>
+    <p><b>Ý tưởng:</b> chuyển điểm số THÔ thành THỨ HẠNG (rank), rồi kiểm định trên các thứ hạng đó — không đòi hỏi giả định phân phối chuẩn.</p>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Tham số</th><th>Phi tham số tương ứng</th><th>Khi nào dùng</th></tr></thead>
+      <tbody>
+        <tr><td>T-test độc lập</td><td>Mann–Whitney U</td><td>2 nhóm độc lập, dữ liệu không đạt chuẩn/thứ bậc</td></tr>
+        <tr><td>T-test phụ thuộc</td><td>Wilcoxon Signed-Rank T</td><td>2 lần đo cùng nhóm, dữ liệu không đạt chuẩn</td></tr>
+        <tr><td>ANOVA một yếu tố</td><td>Kruskal–Wallis H</td><td>≥3 nhóm độc lập, dữ liệu không đạt chuẩn</td></tr>
+        <tr><td>Tương quan Pearson r</td><td>Spearman rho (ρ)</td><td>Ít nhất 1 biến thứ bậc, hoặc không đạt chuẩn</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mnemonic"><span class="ic">💡</span><p>"Thay tên đổi họ": mỗi kiểm định tham số đều có "anh em song sinh phi tham số" — Mann-Whitney (thay t độc lập), Wilcoxon (thay t phụ thuộc), Kruskal-Wallis (thay ANOVA), Spearman (thay Pearson).</p></div>
+    <h4 class="subsub">Logic chung của kiểm định thứ hạng</h4>
+    <ul class="plain">
+      <li>Gộp TẤT CẢ điểm số lại, sắp xếp từ thấp đến cao</li>
+      <li>Gán THỨ HẠNG cho từng điểm số (thấp nhất = hạng 1; điểm bằng nhau lấy trung bình hạng)</li>
+      <li>Cộng tổng thứ hạng riêng cho từng nhóm</li>
+      <li>So sánh tổng thứ hạng — nếu 1 nhóm có tổng hạng bất thường → bằng chứng có khác biệt</li>
+    </ul>
+
+    <h3 class="sub">14.4. So sánh hai hướng tiếp cận</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Tiêu chí</th><th>Biến đổi dữ liệu</th><th>Kiểm định phi tham số</th></tr></thead>
+      <tbody>
+        <tr><td>Ưu điểm</td><td>Giữ thông tin định lượng; tận dụng power của kiểm định tham số</td><td>Đơn giản, không cần chọn đúng phép biến đổi</td></tr>
+        <tr><td>Nhược điểm</td><td>Cần chọn đúng phép biến đổi; khó diễn giải</td><td>Mất thông tin (chỉ giữ thứ hạng); power thường THẤP hơn</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="sub">14.5. Phương pháp tính toán chuyên sâu</h3>
+    <p>Bootstrap (lấy mẫu lại có hoàn lại nhiều nghìn lần) và Permutation test (hoán vị ngẫu nhiên nhãn nhóm) không đòi hỏi giả định phân phối chuẩn, ngày càng phổ biến nhờ sức mạnh tính toán hiện đại.</p>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 14</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>Kể tên 3 giả định chính của các kiểm định tham số.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Phân phối chuẩn (Normality); Đồng nhất phương sai (Homogeneity of variance); Tính độc lập của các quan sát (Independence).</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>Khi nào nên cân nhắc dùng phép biến đổi Logarit thay vì Căn bậc hai?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Khi dữ liệu lệch phải MẠNH (VD: thời gian phản ứng, thu nhập) — log xử lý mức lệch mạnh tốt hơn căn bậc hai.</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>Kiểm định phi tham số tương ứng với t-test mẫu độc lập là gì? Với ANOVA một yếu tố là gì?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">T-test độc lập → Mann-Whitney U. ANOVA một yếu tố → Kruskal-Wallis H.</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>Vì sao các kiểm định thứ hạng không đòi hỏi giả định phân phối chuẩn?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Vì chúng dựa trên THỨ HẠNG của điểm số thay vì giá trị thô, nên không cần giả định về hình dạng phân phối của điểm số gốc.</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>Nêu 1 ưu điểm và 1 nhược điểm của kiểm định phi tham số so với biến đổi dữ liệu.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Ưu điểm: đơn giản, không cần chọn đúng phép biến đổi. Nhược điểm: mất bớt thông tin (chỉ giữ thứ hạng), power thường thấp hơn kiểm định tham số tương ứng.</div></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch15">
+    <div class="ch-head"><div class="ch-badge">15</div><h2>Mô hình tuyến tính tổng quát (GLM) &amp; thống kê nâng cao</h2></div>
+
+    <h3 class="sub">15.1. Mô hình tuyến tính tổng quát (GLM)</h3>
+    <p><b>Ý nghĩa cốt lõi:</b> t-test, ANOVA, tương quan Pearson và hồi quy đều là các TRƯỜNG HỢP ĐẶC BIỆT của CÙNG MỘT mô hình toán học tổng quát: dự đoán biến phụ thuộc (Y) từ tổ hợp tuyến tính của một hoặc nhiều biến dự đoán (X).</p>
+    <div class="formula"><div class="f-line">Y = b0 + b1X1 + b2X2 + ... + bkXk + sai số</div></div>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Kỹ thuật</th><th>Vị trí trong GLM</th></tr></thead>
+      <tbody>
+        <tr><td>Tương quan / Hồi quy đơn biến</td><td>Trường hợp cơ bản: 1 biến X liên tục dự đoán 1 biến Y liên tục</td></tr>
+        <tr><td>T-test</td><td>Trường hợp đặc biệt khi X chỉ có 2 giá trị (biến nhị phân)</td></tr>
+        <tr><td>ANOVA một yếu tố</td><td>Trường hợp đặc biệt khi X là biến định danh ≥3 mức (mã hoá biến giả)</td></tr>
+        <tr><td>ANOVA 2 yếu tố / hồi quy đa biến</td><td>Mở rộng với NHIỀU biến X, bao gồm cả số hạng tương tác</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mnemonic"><span class="ic">💡</span><p>"TẤT CẢ ĐỀU LÀ HỒI QUY" — t-test, ANOVA, tương quan chỉ là phiên bản đặc biệt của Y = b0+b1X+sai số, tùy loại biến dự đoán X.</p></div>
+
+    <h3 class="sub">15.2. Tương quan riêng phần (Partial Correlation)</h3>
+    <p><b>Ý nghĩa:</b> đo tương quan giữa X và Y sau khi đã LOẠI BỎ ảnh hưởng của biến thứ ba (Z) khỏi cả 2.</p>
+    <div class="example">
+      <div class="ex-title">📎 Ví dụ minh họa</div>
+      <p>Số giờ đào tạo (X) tương quan dương với doanh số (Y). Nhưng cả 2 có thể liên quan đến Kinh nghiệm (Z). Tương quan riêng phần giữa X,Y sau khi kiểm soát Z cho biết liệu số giờ đào tạo có còn liên quan đến doanh số hay không, một khi đã loại trừ ảnh hưởng kinh nghiệm.</p>
+    </div>
+
+    <h3 class="sub">15.3. Độ tin cậy (Reliability)</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Loại</th><th>Cách đo</th><th>Ý nghĩa</th></tr></thead>
+      <tbody>
+        <tr><td>Test-retest</td><td>Tương quan cùng nhóm ở 2 THỜI ĐIỂM khác nhau</td><td>Công cụ đo có ổn định qua thời gian không?</td></tr>
+        <tr><td>Nội tại (Cronbach's alpha)</td><td>Mức độ các CÂU HỎI cùng thang đo tương quan với nhau</td><td>Các câu hỏi có đo cùng 1 khái niệm không?</td></tr>
+        <tr><td>Chia đôi (Split-half)</td><td>Tương quan giữa điểm 2 nửa bài test</td><td>Biến thể đơn giản hơn của tin cậy nội tại</td></tr>
+      </tbody>
+    </table></div>
+    <p>Ứng dụng: khảo sát hài lòng 10 câu hỏi, Cronbach's alpha (≥.70 chấp nhận được) cho biết 10 câu có "đo cùng một thứ" nhất quán không, trước khi gộp thành 1 điểm tổng.</p>
+
+    <h3 class="sub">15.4. Mô hình đa cấp (Multilevel Modeling)</h3>
+    <p>Dùng khi dữ liệu có cấu trúc PHÂN CẤP (VD: nhân viên lồng trong chi nhánh, lồng trong khu vực). Cho phép phân tích khác biệt Ở TỪNG CẤP ĐỘ, điều ANOVA/hồi quy thông thường không xử lý tốt vì giả định các quan sát độc lập hoàn toàn.</p>
+
+    <h3 class="sub">15.5. Phân tích nhân tố (Factor Analysis)</h3>
+    <p><b>Ý nghĩa:</b> phát hiện xem nhiều biến quan sát được có thể GOM LẠI thành một số ÍT "nhân tố tiềm ẩn" hay không.</p>
+    <div class="example">
+      <div class="ex-title">📎 Ví dụ minh họa</div>
+      <p>20 câu khảo sát trải nghiệm làm việc có thể rút gọn thành 3 nhân tố: "Hài lòng lương thưởng", "Môi trường làm việc", "Gắn kết đội nhóm".</p>
+    </div>
+
+    <h3 class="sub">15.6. Mô hình hóa nhân quả (Causal Modeling / Path Analysis)</h3>
+    <p>Dùng sơ đồ đường dẫn với mũi tên thể hiện quan hệ NHÂN QUẢ GIẢ ĐỊNH. Path analysis và SEM kiểm tra xem chuỗi quan hệ nhân quả giả định có phù hợp với dữ liệu không. <b>Lưu ý:</b> các mô hình này chỉ kiểm tra sự phù hợp, KHÔNG tự nó "chứng minh" nhân quả — vẫn cần thiết kế nghiên cứu phù hợp (thực nghiệm có kiểm soát) và lý thuyết nền.</p>
+
+    <h3 class="sub">15.7. Các thủ tục so sánh nhóm nâng cao</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Kỹ thuật</th><th>Định nghĩa</th><th>Khi nào dùng</th></tr></thead>
+      <tbody>
+        <tr><td>ANCOVA</td><td>ANOVA + kiểm soát 1 biến liên tục (covariate)</td><td>So sánh 3 nhóm đào tạo, kiểm soát ảnh hưởng kinh nghiệm sẵn có</td></tr>
+        <tr><td>MANOVA</td><td>ANOVA với NHIỀU biến phụ thuộc cùng lúc</td><td>So sánh nhóm trên đồng thời 'điểm nghiệp vụ' và 'điểm thái độ'</td></tr>
+        <tr><td>MANCOVA</td><td>MANOVA + kiểm soát covariate</td><td>Giống MANOVA nhưng thêm kiểm soát 1 biến liên tục</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mnemonic"><span class="ic">💡</span><p>AN-CO-VA = ANOVA + COvariate. M-ANOVA = ANOVA nhân với 'Multiple' biến phụ thuộc cùng lúc.</p></div>
+
+    <h3 class="sub">15.8. Bảng tổng quan: chọn kỹ thuật thống kê phù hợp</h3>
+    <div class="table-wrap"><table class="cmp">
+      <thead><tr><th>Mục tiêu phân tích</th><th>Kỹ thuật phù hợp</th></tr></thead>
+      <tbody>
+        <tr><td>So sánh 2 nhóm trên 1 biến định lượng</td><td>T-test (độc lập/phụ thuộc)</td></tr>
+        <tr><td>So sánh ≥3 nhóm trên 1 biến định lượng</td><td>ANOVA một yếu tố (+ post-hoc)</td></tr>
+        <tr><td>So sánh nhóm, có ≥2 yếu tố phân nhóm</td><td>ANOVA hai yếu tố (factorial)</td></tr>
+        <tr><td>So sánh nhóm, cần kiểm soát 1 biến liên tục</td><td>ANCOVA</td></tr>
+        <tr><td>So sánh nhóm trên NHIỀU biến phụ thuộc</td><td>MANOVA / MANCOVA</td></tr>
+        <tr><td>Đo mối quan hệ giữa 2 biến định lượng</td><td>Tương quan Pearson (hoặc Spearman)</td></tr>
+        <tr><td>Dự đoán 1 biến Y từ biến X liên tục</td><td>Hồi quy đơn biến / đa biến</td></tr>
+        <tr><td>Đo mối quan hệ giữa 2 biến định danh</td><td>Chi-square</td></tr>
+        <tr><td>Dữ liệu không đạt chuẩn / thứ bậc</td><td>Kiểm định phi tham số tương ứng (Ch.14)</td></tr>
+        <tr><td>Rút gọn nhiều biến → ít nhân tố tiềm ẩn</td><td>Phân tích nhân tố</td></tr>
+        <tr><td>Kiểm tra chuỗi quan hệ nhân quả giả định</td><td>Path Analysis / SEM</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="sub">15.9. Cách đọc kết quả khi gặp kỹ thuật chưa quen</h3>
+    <ul class="plain">
+      <li>Xác định: biến phụ thuộc là gì, (các) biến độc lập/dự đoán là gì</li>
+      <li>Tìm chỉ số Ý NGHĨA THỐNG KÊ (p-value) và chỉ số KÍCH THƯỚC HIỆU ỨNG đi kèm</li>
+      <li>Đọc phần DIỄN GIẢI của tác giả (Kết quả/Bàn luận) để hiểu ý nghĩa thực tiễn</li>
+      <li>Nhớ GLM: dù tên gọi lạ đến đâu, phần lớn vẫn xoay quanh việc DỰ ĐOÁN một biến từ biến khác</li>
+    </ul>
+
+    <div class="selfcheck">
+      <div class="sc-head">🔎 Câu hỏi tự kiểm tra — Chương 15</div>
+      <div class="qa"><div class="q"><span class="qn">1.</span><p>GLM cho thấy điều gì về mối quan hệ giữa t-test, ANOVA và hồi quy?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Cho thấy chúng đều là các trường hợp đặc biệt của CÙNG một mô hình hồi quy tuyến tính tổng quát, khác nhau chủ yếu ở loại biến dự đoán X (liên tục, nhị phân, hay đa nhóm).</div></div>
+      <div class="qa"><div class="q"><span class="qn">2.</span><p>Tương quan riêng phần dùng để làm gì? Cho ví dụ có biến gây nhiễu Z.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Dùng để đo tương quan giữa 2 biến sau khi loại bỏ ảnh hưởng của biến thứ 3. VD: kiểm soát 'kinh nghiệm' (Z) khi xem xét mối quan hệ giữa 'giờ đào tạo' (X) và 'doanh số' (Y).</div></div>
+      <div class="qa"><div class="q"><span class="qn">3.</span><p>Phân biệt độ tin cậy theo thời gian (test-retest) và độ tin cậy nội tại (Cronbach's alpha).</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Test-retest: đo cùng nhóm ở 2 THỜI ĐIỂM khác nhau, xem kết quả có ổn định qua thời gian không. Cronbach's alpha: đo mức độ các CÂU HỎI trong cùng 1 thang đo có tương quan chặt với nhau không.</div></div>
+      <div class="qa"><div class="q"><span class="qn">4.</span><p>ANCOVA khác ANOVA thông thường ở điểm nào?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">ANCOVA kiểm soát thêm ảnh hưởng của 1 biến liên tục (covariate) không thuộc quan tâm chính, giúp loại trừ nhiễu từ biến đó.</div></div>
+      <div class="qa"><div class="q"><span class="qn">5.</span><p>MANOVA khác ANOVA thông thường ở điểm nào?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">MANOVA xem xét ĐỒNG THỜI nhiều biến phụ thuộc cùng lúc, thay vì chạy riêng lẻ nhiều ANOVA cho từng biến phụ thuộc.</div></div>
+      <div class="qa"><div class="q"><span class="qn">6.</span><p>Phân tích nhân tố dùng để làm gì? Cho ví dụ.</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Dùng để rút gọn nhiều biến quan sát được thành một số ít nhân tố tiềm ẩn. VD: 20 câu khảo sát rút gọn thành 3 nhân tố như 'hài lòng lương thưởng', 'môi trường làm việc', 'gắn kết đội nhóm'.</div></div>
+      <div class="qa"><div class="q"><span class="qn">7.</span><p>Vì sao path analysis/SEM không thể tự nó 'chứng minh' quan hệ nhân quả?</p></div><button class="reveal-btn" onclick="toggleAns(this)">Xem đáp án</button><div class="answer">Vì các mô hình này chỉ kiểm tra xem dữ liệu có PHÙ HỢP với một chuỗi quan hệ nhân quả giả định hay không — không tự nó thiết lập được hướng nhân quả, vốn cần dựa trên thiết kế nghiên cứu và lý thuyết nền tảng.</div></div>
+    </div>
+  </section>
+  <section class="chapter" id="cheatsheet">
+    <div class="ch-head"><div class="ch-badge">✓</div><h2>Bảng tổng hợp nhanh (ôn 15–30 phút trước giờ thi)</h2></div>
+    <div class="cheat-grid">
+      <div class="cheat-card"><h4>A. Thang đo</h4><ul>
+        <li>Định danh: tên/nhãn, không thứ tự</li>
+        <li>Thứ bậc: có thứ tự, khoảng cách KHÔNG đều</li>
+        <li>Khoảng: khoảng cách đều, KHÔNG có 0 tuyệt đối</li>
+        <li>Tỷ lệ: khoảng cách đều, CÓ 0 tuyệt đối</li>
+      </ul></div>
+      <div class="cheat-card"><h4>B. Tập trung &amp; biến thiên</h4><ul>
+        <li class="mono">M = ΣX/N</li>
+        <li>Dùng Median khi có outlier</li>
+        <li class="mono">SS=Σ(X−M)² | SD²=SS/N | S²=SS/(N−1)</li>
+      </ul></div>
+      <div class="cheat-card"><h4>C. Z-score &amp; phân phối chuẩn</h4><ul>
+        <li class="mono">Z=(X−M)/SD | X=Z(SD)+M</li>
+        <li>68–95–99.7 (±1,±2,±3 SD)</li>
+        <li class="mono">SE = SD/√N</li>
+      </ul></div>
+      <div class="cheat-card"><h4>D. Kiểm định giả thuyết</h4><ul>
+        <li>H0=không khác biệt | H1=có khác biệt</li>
+        <li>5 bước: Giả thuyết→Phân phối→Cắt→Tính→Quyết định</li>
+        <li>Loại I(α)=bác bỏ H0 sai | Loại II(β)=bỏ sót</li>
+        <li>Không bác bỏ H0 ≠ chứng minh không khác biệt</li>
+      </ul></div>
+      <div class="cheat-card"><h4>E. Ý nghĩa thống kê &amp; Effect size</h4><ul>
+        <li>p = P(kết quả này | H0 đúng)</li>
+        <li>Ý nghĩa thống kê ≠ ý nghĩa thực tiễn</li>
+        <li class="mono">d=(M1−M2)/SD: .2 nhỏ·.5 TB·.8 lớn</li>
+        <li>Power=1−β, tăng khi N↑, effect↑, α↑</li>
+      </ul></div>
+      <div class="cheat-card"><h4>F. T-test</h4><ul>
+        <li>1 mẫu: so 1 nhóm với tổng thể | df=N−1</li>
+        <li>Phụ thuộc: cùng đối tượng, dùng D | df=N−1</li>
+        <li>Độc lập: 2 nhóm khác nhau | df=n1+n2−2</li>
+        <li>APA: t(df)=…, p=…</li>
+      </ul></div>
+      <div class="cheat-card"><h4>G. ANOVA</h4><ul>
+        <li class="mono">F=MS_Between/MS_Within</li>
+        <li>df_B=k−1 | df_W=N−k</li>
+        <li>F đáng kể → cần Post-hoc (Tukey)</li>
+        <li>2 yếu tố: SS_T=SS_A+SS_B+SS_AxB+SS_W — xem tương tác trước</li>
+      </ul></div>
+      <div class="cheat-card"><h4>H. Tương quan</h4><ul>
+        <li class="mono">r=Σ(ZxZy)/N ∈[−1,1]</li>
+        <li>r² = % biến thiên giải thích được</li>
+        <li>Pearson: Interval/Ratio | Spearman: Ordinal</li>
+        <li>Tương quan ≠ nhân quả</li>
+      </ul></div>
+      <div class="cheat-card"><h4>I. Hồi quy</h4><ul>
+        <li class="mono">Y'=a+bX | b=r(SDy/SDx) | a=My−bMx</li>
+        <li>R² = % biến thiên Y giải thích bởi mô hình</li>
+      </ul></div>
+      <div class="cheat-card"><h4>J. Chi-square</h4><ul>
+        <li>Biến định danh, dữ liệu TẦN SUẤT</li>
+        <li class="mono">χ²=Σ(O−E)²/E</li>
+        <li>GoF: df=danh mục−1 | Independence: df=(hàng−1)(cột−1)</li>
+        <li>E mỗi ô nên ≥5</li>
+      </ul></div>
+      <div class="cheat-card"><h4>K. Khi tổng thể không chuẩn</h4><ul>
+        <li>Biến đổi: căn bậc hai/log/nghịch đảo</li>
+        <li>Mann-Whitney↔t độc lập | Wilcoxon↔t phụ thuộc</li>
+        <li>Kruskal-Wallis↔ANOVA | Spearman↔Pearson</li>
+      </ul></div>
+      <div class="cheat-card"><h4>L. GLM &amp; nâng cao</h4><ul>
+        <li>GLM: mọi kiểm định = trường hợp của hồi quy</li>
+        <li>Tương quan riêng phần: kiểm soát biến thứ 3</li>
+        <li>Test-retest vs Cronbach's alpha</li>
+        <li>ANCOVA=ANOVA+covariate | MANOVA=nhiều DV cùng lúc</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="notes">
+    <div class="ch-head"><div class="ch-badge">i</div><h2>Ghi chú về phạm vi tài liệu</h2></div>
+    <div class="notebox">
+      <p><b>Nguồn:</b> Đề cương học phần PSY109DL02 (14 buổi giảng dạy, từ "Biến và biểu đồ" đến "Áp dụng thống kê trong NCKH") và giáo trình bắt buộc Aron, Aron &amp; Coups, <i>Statistics for Psychology</i> (6th ed.) — bám sát cấu trúc Chương 1–15 của giáo trình.</p>
+      <p>Chương 14 (biến đổi dữ liệu, kiểm định phi tham số) và Chương 15 (GLM, tương quan riêng phần, độ tin cậy, phân tích nhân tố, path analysis/SEM, ANCOVA, MANOVA/MANCOVA) được trình bày ở mức KHÁI QUÁT (định nghĩa, ý nghĩa, khi nào dùng) — đúng với cách giáo trình gốc trình bày, vốn là các kỹ thuật nâng cao chủ yếu yêu cầu hiểu khái niệm và biết đọc kết quả trong bài báo khoa học, không yêu cầu tính tay chi tiết như t-test/ANOVA/Chi-square.</p>
+      <p>Nếu đề thi yêu cầu tính tay chi tiết một kiểm định phi tham số cụ thể (VD: tính giá trị U của Mann-Whitney hoặc T của Wilcoxon từ một bộ dữ liệu), hãy cho biết để bổ sung công thức và ví dụ tính tay chi tiết.</p>
+      <p>Tài liệu được soạn theo định hướng TỰ LUẬN/TÍNH TOÁN như đã xác nhận trong các buổi ôn tập trước. Nếu hình thức đánh giá thực tế khác đi, có thể điều chỉnh lại cách trình bày.</p>
+    </div>
+  </section>
+
+  <footer class="doc-foot">
+    Sổ tay ôn thi — Thống kê &amp; Phân tích trong Tâm lý học · Biên soạn hỗ trợ ôn thi, không thay thế giáo trình gốc<br>
+    Nguồn: Aron, Aron &amp; Coups (2014), <i>Statistics for Psychology</i>, 6th ed.
+  </footer>
+
+</div>
+</main>
+</div>
+
+<button id="top-btn" aria-label="Lên đầu trang" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ---------- Mobile sidebar toggle ----------
+const sidebar = document.getElementById('sidebar');
+const navToggle = document.getElementById('navToggle');
+navToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.querySelectorAll('#tocNav a').forEach(a => a.addEventListener('click', () => {
+  sidebar.classList.remove('open');
+}));
+
+// ---------- Progress bar + mini progress ----------
+const progressBar = document.getElementById('progress-bar');
+const progressFillMini = document.getElementById('progressFillMini');
+const progressPct = document.getElementById('progressPct');
+const topBtn = document.getElementById('top-btn');
+function onScroll(){
+  const h = document.documentElement;
+  const scrolled = h.scrollTop;
+  const height = h.scrollHeight - h.clientHeight;
+  const pct = height > 0 ? (scrolled/height)*100 : 0;
+  progressBar.style.width = pct + '%';
+  progressFillMini.style.width = pct + '%';
+  progressPct.textContent = Math.round(pct) + '%';
+  topBtn.classList.toggle('show', scrolled > 600);
+}
+document.addEventListener('scroll', onScroll, { passive:true });
+onScroll();
+
+// ---------- Scrollspy nav highlight ----------
+const sections = Array.from(document.querySelectorAll('section.chapter[id], section.cover[id]'));
+const navLinks = Array.from(document.querySelectorAll('#tocNav a'));
+function onSpy(){
+  let current = sections[0] ? sections[0].id : null;
+  const scrollPos = window.scrollY + 140;
+  for(const sec of sections){
+    if(sec.offsetTop <= scrollPos) current = sec.id;
+  }
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}
+document.addEventListener('scroll', onSpy, { passive:true });
+onSpy();
+
+// ---------- Answer reveal toggle ----------
+function toggleAns(btn){
+  const ans = btn.nextElementSibling;
+  const showing = ans.classList.toggle('show');
+  btn.textContent = showing ? 'Ẩn đáp án' : 'Xem đáp án';
+}
+
+// ---------- Interactive normal curve widget ----------
+(function(){
+  const svg = document.getElementById('normal-curve-svg');
+  const curvePath = document.getElementById('curvePath');
+  const areaPath = document.getElementById('areaPath');
+  const zLine = document.getElementById('zLine');
+  const sdLines = document.getElementById('sdLines');
+  const axisLabels = document.getElementById('axisLabels');
+  const slider = document.getElementById('zSlider');
+  const zVal = document.getElementById('zVal');
+  const pctVal = document.getElementById('pctVal');
+  const xVal = document.getElementById('xVal');
+
+  const W = 640, H = 220, padB = 30, padT = 10;
+  const plotW = W - 40, plotH = H - padB - padT;
+  const cx = W/2; // z=0 at center
+  const scaleX = plotW / 8; // z from -4 to 4 mapped across plotW, so 8 units
+
+  function gaussian(z){ return Math.exp(-0.5*z*z); }
+  function zToX(z){ return cx + z*scaleX; }
+  function yToSvg(gy){ return padT + (1-gy)*plotH; }
+
+  // build curve path
+  let d = '';
+  const pts = [];
+  for(let z=-4; z<=4; z+=0.05){
+    const gy = gaussian(z);
+    const x = zToX(z);
+    const y = yToSvg(gy);
+    pts.push([x,y]);
+    d += (z===-4 ? 'M' : 'L') + x.toFixed(2) + ',' + y.toFixed(2) + ' ';
+  }
+  curvePath.setAttribute('d', d);
+
+  // sd gridlines at -3..3
+  let gridSvg = '';
+  for(let s=-3; s<=3; s++){
+    const x = zToX(s);
+    gridSvg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="#D6E0E1" stroke-width="${s===0?1.5:1}"/>`;
+  }
+  sdLines.innerHTML = gridSvg;
+
+  // axis labels
+  let labels = '';
+  for(let s=-3; s<=3; s++){
+    const x = zToX(s);
+    labels += `<text x="${x}" y="${H-10}" text-anchor="middle">${s}</text>`;
+  }
+  axisLabels.innerHTML = labels;
+
+  // erf approximation for cumulative normal
+  function erf(x){
+    const sign = x<0 ? -1 : 1; x = Math.abs(x);
+    const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+    const t = 1/(1+p*x);
+    const y = 1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x);
+    return sign*y;
+  }
+  function cumulativeNormal(z){ return 0.5*(1+erf(z/Math.SQRT2)); }
+
+  function update(zRaw){
+    const z = zRaw/100;
+    zVal.textContent = z.toFixed(2);
+    const pct = cumulativeNormal(z)*100;
+    pctVal.textContent = pct.toFixed(1) + '%';
+    xVal.textContent = (70 + z*10).toFixed(1);
+
+    const zx = zToX(Math.max(-4, Math.min(4,z)));
+    zLine.setAttribute('x1', zx); zLine.setAttribute('x2', zx);
+
+    // area path: fill from left edge to z under curve
+    let ad = `M${zToX(-4)},${H-padB} `;
+    for(let zz=-4; zz<=z; zz+=0.05){
+      const gy = gaussian(zz);
+      ad += `L${zToX(zz).toFixed(2)},${yToSvg(gy).toFixed(2)} `;
+    }
+    ad += `L${zx.toFixed(2)},${H-padB} Z`;
+    areaPath.setAttribute('d', ad);
+  }
+
+  slider.addEventListener('input', (e)=> update(e.target.value));
+  update(0);
+})();
+</script>
+</body>
+</html>
